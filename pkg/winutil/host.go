@@ -56,12 +56,28 @@ func ExeDir() string {
 	return filepath.Dir(exe)
 }
 
-// FindBeside cherche un exécutable tiers posé à côté de l'outil ou dans son
-// sous-dossier « outils » (jamais téléchargé). Renvoie "" si absent.
-func FindBeside(names ...string) string {
+// ToolsDirName est le dossier des outils sous la racine de la suite :
+// etabli.exe à la racine, baluchon.exe, loupe.exe, equerre.exe et purge.exe
+// dans outils\.
+const ToolsDirName = "outils"
+
+// SuiteDir renvoie la racine de la suite : le dossier parent quand l'exe est
+// rangé dans outils\, sinon le dossier de l'exe.
+func SuiteDir() string {
 	dir := ExeDir()
+	if strings.EqualFold(filepath.Base(dir), ToolsDirName) {
+		return filepath.Dir(dir)
+	}
+	return dir
+}
+
+// FindBeside cherche un exécutable tiers posé à côté de l'outil, dans le
+// dossier outils\ de la suite ou dans tools\ (jamais téléchargé). Renvoie ""
+// si absent.
+func FindBeside(names ...string) string {
+	dir, suite := ExeDir(), SuiteDir()
 	for _, n := range names {
-		for _, p := range []string{filepath.Join(dir, n), filepath.Join(dir, "outils", n), filepath.Join(dir, "tools", n)} {
+		for _, p := range []string{filepath.Join(dir, n), filepath.Join(suite, ToolsDirName, n), filepath.Join(dir, "tools", n)} {
 			if st, err := os.Stat(p); err == nil && !st.IsDir() {
 				return p
 			}

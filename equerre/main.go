@@ -83,8 +83,8 @@ func handover(c *cli.Context) pv.Handover {
 
 // profileDirs sont les dossiers où chercher des profils.
 func profileDirs() []string {
-	exe := winutil.ExeDir()
-	return []string{filepath.Join(exe, "profils"), filepath.Join(exe, "profiles"), exe}
+	exe, suite := winutil.ExeDir(), winutil.SuiteDir()
+	return []string{filepath.Join(suite, "profils"), filepath.Join(exe, "profils"), filepath.Join(suite, "profiles"), exe}
 }
 
 func loadProfile(ref string) (*profiles.Profile, error) {

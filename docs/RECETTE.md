@@ -12,7 +12,7 @@ joindre le dossier `rapports\…`).
 | W11-ENTRA | Win11 Entra ID + Intune | Inscription MDM, Windows LAPS, OneDrive actif (Documents redirigés) |
 | W10-SALE | Win10 22H2 « sale » | 3 profils dont un inactif (changer la date système ou copier un vieux profil), un `SID.bak` (renommer la clé ProfileList d'un profil de test), restes McAfee/Avast désinstallés, `Windows.old`, service et tâche vers un exe supprimé |
 
-Copier `dist\windows-amd64\` dans `C:\Etabli\` (ou sur une clé). Snapshot « avant recette ».
+Copier `dist\windows-amd64\` dans `C:\Etabli\` (ou sur une clé) : `etabli.exe` à la racine, les outils dans `outils\`. Les commandes ci-dessous se lancent depuis `C:\Etabli\outils\` (sauf `etabli`). Snapshot « avant recette ».
 
 ## 1. Généralités (chaque outil)
 
@@ -123,7 +123,8 @@ Copier `dist\windows-amd64\` dans `C:\Etabli\` (ou sur une clé). Snapshot « av
 
 ## 6. Console Établi
 
-- [ ] Outils détectés avec leur version ; renommer `purge.exe` → absent signalé.
+- [ ] Outils détectés dans `outils\` avec leur version ; renommer `outils\purge.exe` → absent signalé.
+- [ ] Rapports d'un outil lancé depuis `outils\` écrits dans `C:\Etabli\rapports\` ; profils de `C:\Etabli\profils\` proposés par Équerre.
 - [ ] Scénario « Remplacement de poste » sur clé : capture sur W11-AD, reprise sur W11-ENTRA (Reprendre
       une intervention), Équerre, restauration, Équerre final, livrables.
 - [ ] Scénario « Poste lent » sur W10-SALE : propositions Purge issues de Loupe (cache WU, profil

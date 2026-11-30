@@ -37,7 +37,7 @@ func (a *App) Scenarios() []scenario.Scenario { return scenario.All() }
 
 // DefaultDir propose un dossier d'intervention à côté de la console.
 func (a *App) DefaultDir(scenarioID string) string {
-	return filepath.Join(winutil.ExeDir(), "interventions", time.Now().Format("2006-01-02_1504")+"_"+scenarioID)
+	return filepath.Join(winutil.SuiteDir(), "interventions", time.Now().Format("2006-01-02_1504")+"_"+scenarioID)
 }
 
 // NewRequest regroupe la saisie d'une nouvelle intervention.

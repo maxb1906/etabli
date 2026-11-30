@@ -45,27 +45,29 @@ jobs:
       - name: Compilation native
         shell: bash
         run: |
-          mkdir -p dist
-          for t in etabli:console baluchon:baluchon loupe:loupe equerre:equerre purge:purge; do
+          mkdir -p dist/outils
+          for t in etabli:console outils/baluchon:baluchon outils/loupe:loupe outils/equerre:equerre outils/purge:purge; do
             name="${t%%:*}"; dir="${t##*:}"
             CGO_ENABLED=0 go build -trimpath -tags desktop,production -o "dist/$name.exe" "./$dir"
           done
       - name: Contrat --contract de chaque outil
         shell: bash
         run: |
-          for t in etabli baluchon loupe equerre purge; do
-            "./dist/$t.exe" --contract > "dist/$t.contract.json"
-            python -c "import json; d=json.load(open('dist/$t.contract.json')); assert d['contract']=='etabli/1' and d['tool']=='$t', d"
+          for t in etabli outils/baluchon outils/loupe outils/equerre outils/purge; do
+            n="${t##*/}"
+            "./dist/$t.exe" --contract > "contract-$n.json"
+            python -c "import json; d=json.load(open('contract-$n.json')); assert d['contract']=='etabli/1' and d['tool']=='$n', d"
           done
+          ./dist/etabli.exe tools
       - name: Exécutions sans écriture (fumée)
         shell: bash
         run: |
           set +e
           check() { code=$?; if [ $code -gt 2 ] && [ $code -ne 5 ]; then echo "code $code"; exit 1; fi; }
-          ./dist/loupe.exe diagnose --out out/loupe --quiet; check
-          ./dist/equerre.exe check --profile equerre/profiles/examples/base-entreprise.yaml --out out/equerre --quiet; check
-          ./dist/purge.exe plan --out out/purge --quiet; check
-          ./dist/baluchon.exe detect --out out/baluchon --quiet; check
+          ./dist/outils/loupe.exe diagnose --out out/loupe --quiet; check
+          ./dist/outils/equerre.exe check --profile equerre/profiles/examples/base-entreprise.yaml --out out/equerre --quiet; check
+          ./dist/outils/purge.exe plan --out out/purge --quiet; check
+          ./dist/outils/baluchon.exe detect --out out/baluchon --quiet; check
           set -e
           for d in out/*; do test -f "$d/manifest.json" && test -f "$d/result.json" && test -f "$d/report.html"; done
       - uses: actions/upload-artifact@v4

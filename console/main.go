@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -32,6 +33,12 @@ var runner tools.Runner = tools.ExecRunner{}
 func toolsDir() string {
 	if d := os.Getenv("ETABLI_TOOLS"); d != "" {
 		return d
+	}
+	// outils\ à côté de la console ; repli sur le dossier de la console
+	// (disposition à plat).
+	dir := filepath.Join(winutil.ExeDir(), winutil.ToolsDirName)
+	if st, err := os.Stat(dir); err == nil && st.IsDir() {
+		return dir
 	}
 	return winutil.ExeDir()
 }

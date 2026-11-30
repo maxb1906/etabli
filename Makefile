@@ -5,8 +5,9 @@ VERSION    ?= 1.0.0
 DIST       := dist/windows-amd64
 LDFLAGS    := -s -w -X main.version=$(VERSION)
 GOFLAGS_W  := CGO_ENABLED=0 GOOS=windows GOARCH=amd64
-# outil:dossier du paquet main
-TOOLS      := etabli:console baluchon:baluchon loupe:loupe equerre:equerre purge:purge
+# Disposition livrée : etabli.exe à la racine, les outils dans outils\.
+# cible:dossier du paquet main (cible relative à $(DIST))
+TOOLS      := etabli:console outils/baluchon:baluchon outils/loupe:loupe outils/equerre:equerre outils/purge:purge
 
 .PHONY: all fmt fmt-check vet vet-windows test test-race dist clean
 
@@ -32,7 +33,8 @@ test-race:
 	go test -race ./...
 
 dist:
-	@mkdir -p "$(DIST)"
+	@rm -r -f -- "./$(DIST)"
+	@mkdir -p "$(DIST)/outils"
 	@for t in $(TOOLS); do \
 		name="$${t%%:*}"; dir="$${t##*:}"; \
 		if [ -f "$$dir/main.go" ]; then \
@@ -42,8 +44,8 @@ dist:
 	done
 	@cp -f LICENSE "$(DIST)/LICENSE.txt"
 	@mkdir -p "$(DIST)/profils" && cp -f equerre/profiles/examples/*.yaml "$(DIST)/profils/"
-	@cp -f purge/internal/actions/vendors.yaml "$(DIST)/vendors.exemple.yaml"
-	@cd "$(DIST)" && (sha256sum *.exe > SHA256SUMS 2>/dev/null || true)
+	@cp -f purge/internal/actions/vendors.yaml "$(DIST)/outils/vendors.exemple.yaml"
+	@cd "$(DIST)" && (sha256sum etabli.exe outils/*.exe > SHA256SUMS 2>/dev/null || true)
 
 clean:
 	go clean ./...

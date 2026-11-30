@@ -6,19 +6,25 @@ Ce guide s'adresse au technicien N1-N2. Toutes les commandes existent aussi dans
 
 ## 1. Préparer la clé
 
-Copier le contenu de `dist/windows-amd64/` sur une clé USB ou un partage :
+Copier le contenu de `dist/windows-amd64/` sur une clé USB ou un partage (même disposition que
+Géomètre : la console à la racine, les outils dans `outils\`) :
 
 ```
-etabli.exe  baluchon.exe  loupe.exe  equerre.exe  purge.exe
-profils\               profils Équerre (exemples à adapter)
-outils\                facultatif : cdb.exe (Debugging Tools), outils officiels des éditeurs
+etabli.exe             console
+outils\                baluchon.exe, equerre.exe, loupe.exe, purge.exe
+                       + facultatif : cdb.exe (Debugging Tools), outils officiels des éditeurs
                        (MCPR.exe, avastclear.exe, SaRAcmd.exe…), jamais téléchargés par la suite
-vendors.exemple.yaml   base de signatures de Purge : la renommer vendors.yaml pour la modifier
+outils\vendors.exemple.yaml
+                       base de signatures de Purge : la renommer vendors.yaml pour la modifier
                        (elle remplace alors la base embarquée)
+profils\               profils Équerre (exemples à adapter)
 ```
 
-Les rapports sont écrits dans `rapports\` à côté des exes (ou dans `%LOCALAPPDATA%\Etabli\rapports` si
-le dossier n'est pas inscriptible). L'interface garde ses données WebView2 dans `<outil>-data\`.
+Les rapports sont écrits dans `rapports\` à la racine (à côté d'`etabli.exe`, même quand l'outil est
+lancé depuis `outils\`), ou dans `%LOCALAPPDATA%\Etabli\rapports` si ce dossier n'est pas inscriptible.
+Les dossiers d'intervention de la console vont dans `interventions\`. Chaque interface garde ses
+données WebView2 dans `outils\<outil>-data\` (`etabli-data\` pour la console). Les outils restent
+utilisables seuls : `outils\loupe.exe` sans argument ouvre son interface.
 
 **SmartScreen / EDR** : les exes ne sont pas signés. Débloquer le fichier (Propriétés > Débloquer) ou
 prévoir une exclusion ; la signature de code reste à mettre en place (question ouverte du cadrage).

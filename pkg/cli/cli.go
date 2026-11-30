@@ -286,11 +286,12 @@ func (t *Tool) parse(cmd *Command, args []string, lang string) (Options, error) 
 }
 
 // DefaultOut renvoie le dossier de sortie par défaut :
-// <exe>\rapports\<outil>_<poste>_<horodatage> si inscriptible, sinon
+// <racine de la suite>\rapports\<outil>_<poste>_<horodatage> si
+// inscriptible (racine = dossier d'etabli.exe, parent de outils\), sinon
 // %LOCALAPPDATA%\Etabli\rapports\… (ou le dossier temporaire).
 func DefaultOut(tool, host string) string {
 	name := fmt.Sprintf("%s_%s_%s", tool, sanitize(host), time.Now().Format("20060102-150405"))
-	base := filepath.Join(winutil.ExeDir(), "rapports")
+	base := filepath.Join(winutil.SuiteDir(), "rapports")
 	if writable(base) {
 		return filepath.Join(base, name)
 	}

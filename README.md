@@ -14,14 +14,25 @@ technicien exporte.
 | **Baluchon** (`baluchon.exe`) | Capture et restauration du profil utilisateur dans une archive chiffrée `.baluchon` | Oui (restauration) : simulation → confirmation |
 
 Chaque outil est **un exe portable autonome** : sans argument il ouvre son interface graphique, avec une
-commande il fonctionne en ligne de commande (séquences MDT, SCCM, Autopilot, RMM). Les cinq exes se
-posent dans le même dossier (clé USB, partage) ; la console les détecte.
+commande il fonctionne en ligne de commande (séquences MDT, SCCM, Autopilot, RMM).
+
+Disposition livrée (comme Géomètre) : la console à la racine, les outils dans `outils\` :
+
+```
+etabli.exe
+outils\  baluchon.exe  equerre.exe  loupe.exe  purge.exe  vendors.exemple.yaml
+profils\ base-entreprise.yaml  poste-entra.yaml  poste-hybride.yaml
+rapports\        (créé à l'usage : sorties des outils et de la console)
+interventions\   (créé à l'usage : dossiers d'intervention de la console)
+```
 
 ## Démarrage rapide
 
 ```bat
-REM Interface graphique
+REM Interface graphique de la console
 etabli.exe
+
+cd outils
 
 REM Diagnostic d'un poste lent (lecture seule)
 loupe.exe diagnose --out D:\rapports\loupe
@@ -61,7 +72,7 @@ Le guide complet est dans [docs/UTILISATION.md](docs/UTILISATION.md).
 Chaque exécution écrit dans `--out` : `manifest.json` (empreinte SHA-256 de chaque fichier),
 `result.json` (enveloppe commune, constats en français et en anglais), `report.html` (rapport autonome),
 `ticket.md` (version courte à coller dans le ticket), `journal.jsonl` (outils qui écrivent) et
-`artefacts/`. Par défaut, `--out` vaut `rapports\<outil>_<poste>_<horodatage>` à côté de l'exe.
+`artefacts/`. Par défaut, `--out` vaut `rapports\<outil>_<poste>_<horodatage>` à la racine de la suite (à côté d'`etabli.exe`).
 
 ## Garde-fou d'écriture
 
@@ -76,7 +87,7 @@ Prérequis : Go (version de `go.mod`), `make`. Aucune dépendance npm ni CGO : l
 compilée par `go build -tags desktop,production`, en croisé depuis Linux ou macOS.
 
 ```sh
-make dist          # dist/windows-amd64/{etabli,baluchon,loupe,equerre,purge}.exe + profils d'exemple
+make dist          # dist/windows-amd64/etabli.exe, outils/{baluchon,loupe,equerre,purge}.exe, profils/
 make test          # tests unitaires (Linux)
 make vet vet-windows
 ```

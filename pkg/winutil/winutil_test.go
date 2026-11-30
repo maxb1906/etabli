@@ -124,3 +124,10 @@ func TestFakeRunner(t *testing.T) {
 		t.Fatal("attendu erreur")
 	}
 }
+
+func TestSuiteDirLayout(t *testing.T) {
+	// Le binaire de test n'est pas dans outils\ : la racine est son dossier.
+	if SuiteDir() != ExeDir() {
+		t.Fatal(SuiteDir(), ExeDir())
+	}
+}
