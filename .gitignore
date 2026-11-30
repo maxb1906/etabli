@@ -1,0 +1,9 @@
+/dist/
+/build/
+*.exe
+*.test
+*.out
+coverage.*
+/rapports/
+*-data/
+.claude/settings.local.json

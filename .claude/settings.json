@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Read", "Edit", "Write", "Glob", "Grep",
+      "Bash(go:*)", "Bash(gofmt:*)", "Bash(wails:*)",
+      "Bash(npm:*)", "Bash(npx:*)", "Bash(node:*)",
+      "Bash(make:*)", "Bash(git:*)",
+      "Bash(ls:*)", "Bash(mkdir:*)", "Bash(cp:*)", "Bash(mv:*)", "Bash(cat:*)",
+      "Bash(find:*)", "Bash(grep:*)", "Bash(sed:*)", "Bash(head:*)", "Bash(tail:*)",
+      "Bash(wc:*)", "Bash(file:*)", "Bash(sha256sum:*)", "Bash(tar:*)", "Bash(zip:*)", "Bash(unzip:*)"
+    ],
+    "deny": [
+      "Bash(sudo:*)", "Bash(rm -rf /*)", "Bash(git push:*)",
+      "Read(~/.ssh/**)", "Read(~/.oci/**)"
+    ]
+  }
+}

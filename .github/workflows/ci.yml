@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux — vet, tests, compilation croisée
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Formatage
+        run: make fmt-check
+      - name: Vet (Linux et Windows)
+        run: make vet vet-windows
+      - name: Tests
+        run: go test -race ./...
+      - name: Compilation croisée windows/amd64
+        run: make dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: etabli-windows-amd64
+          path: dist/windows-amd64
+
+  windows:
+    name: Windows — tests unitaires et d'intégration
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Tests unitaires
+        run: go test ./...
+      - name: Tests d'intégration (API Windows réelles, runner administrateur)
+        run: go test -tags integration -count=1 ./...
+      - name: Compilation native
+        shell: bash
+        run: |
+          mkdir -p dist
+          for t in etabli:console baluchon:baluchon loupe:loupe equerre:equerre purge:purge; do
+            name="${t%%:*}"; dir="${t##*:}"
+            CGO_ENABLED=0 go build -trimpath -tags desktop,production -o "dist/$name.exe" "./$dir"
+          done
+      - name: Contrat --contract de chaque outil
+        shell: bash
+        run: |
+          for t in etabli baluchon loupe equerre purge; do
+            "./dist/$t.exe" --contract > "dist/$t.contract.json"
+            python -c "import json; d=json.load(open('dist/$t.contract.json')); assert d['contract']=='etabli/1' and d['tool']=='$t', d"
+          done
+      - name: Exécutions sans écriture (fumée)
+        shell: bash
+        run: |
+          set +e
+          check() { code=$?; if [ $code -gt 2 ] && [ $code -ne 5 ]; then echo "code $code"; exit 1; fi; }
+          ./dist/loupe.exe diagnose --out out/loupe --quiet; check
+          ./dist/equerre.exe check --profile equerre/profiles/examples/base-entreprise.yaml --out out/equerre --quiet; check
+          ./dist/purge.exe plan --out out/purge --quiet; check
+          ./dist/baluchon.exe detect --out out/baluchon --quiet; check
+          set -e
+          for d in out/*; do test -f "$d/manifest.json" && test -f "$d/result.json" && test -f "$d/report.html"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sorties-windows
+          path: out
