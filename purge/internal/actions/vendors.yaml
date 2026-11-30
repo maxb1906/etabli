@@ -1,0 +1,113 @@
+# Signatures des résidus par éditeur (enrichissables sans recompiler : un
+# fichier vendors.yaml posé à côté de purge.exe remplace cette base).
+# Les noms de services, pilotes et dossiers proviennent des documentations
+# des éditeurs ; à valider en recette sur des postes réels.
+#   motifs      : noms dans les programmes installés (produit encore présent → ignoré)
+#   services    : services utilisateur ; pilotes : services noyau
+#   minifiltres : noms de minifiltres ; wfp : motifs des fournisseurs WFP
+#   outil       : outil officiel de suppression, détecté à côté de Purge
+- id: norton
+  nom: "Norton / Symantec"
+  motifs: ["Norton*", "Symantec Endpoint*", "NortonLifeLock*"]
+  services: ["NortonSecurity", "nsWscSvc", "ccSvcHst"]
+  pilotes: ["SymEFASI", "SymEvent", "SymEvnt", "BHDrvx64", "IDSVia64", "SRTSP", "SymIRON"]
+  minifiltres: ["SymEFASI", "SRTSP", "bhdrvx64"]
+  wfp: ["*Norton*", "*Symantec*"]
+  dossiers: ['%ProgramFiles%\Norton Security', '%ProgramFiles%\NortonLifeLock', '%ProgramFiles(x86)%\Norton Security', '%ProgramData%\Norton', '%ProgramData%\NortonInstaller', '%ProgramFiles%\Common Files\Symantec Shared']
+  cles: ['HKLM\SOFTWARE\Norton', 'HKLM\SOFTWARE\WOW6432Node\Norton']
+  taches: ['\Norton*']
+  outil: {nom: "Norton Remove and Reinstall", fichiers: ["NRnR.exe"], url: "https://support.norton.com/sp/fr/fr/home/current/solutions/kb20080710133834EN"}
+- id: mcafee
+  nom: "McAfee"
+  motifs: ["McAfee*"]
+  services: ["McAfeeFramework", "masvc", "macmnsvc", "mfefire", "mfevtp", "mfemms", "McAPExe", "ModuleCoreService"]
+  pilotes: ["mfehidk", "mfefirek", "mfewfpk", "mfeavfk", "mfencbdc", "mfeelamk"]
+  minifiltres: ["mfehidk", "mfeavfk"]
+  wfp: ["*McAfee*"]
+  dossiers: ['%ProgramFiles%\McAfee', '%ProgramFiles(x86)%\McAfee', '%ProgramFiles%\Common Files\McAfee', '%ProgramData%\McAfee']
+  cles: ['HKLM\SOFTWARE\McAfee', 'HKLM\SOFTWARE\WOW6432Node\McAfee']
+  taches: ['\McAfee*']
+  outil: {nom: "McAfee Consumer Product Removal (MCPR)", fichiers: ["MCPR.exe"], url: "https://www.mcafee.com/support/?articleId=TS101331"}
+- id: avast
+  nom: "Avast"
+  motifs: ["Avast*"]
+  services: ["avast! Antivirus", "AvastWscReporter", "avast"]
+  pilotes: ["aswSP", "aswArPot", "aswbidsdriver", "aswVmm", "aswRdr", "aswRdr2", "aswSnx", "aswMonFlt", "aswStm", "aswNetHub"]
+  minifiltres: ["aswSP", "aswMonFlt", "aswSnx"]
+  wfp: ["*Avast*"]
+  dossiers: ['%ProgramFiles%\Avast Software', '%ProgramData%\Avast Software', '%ProgramData%\AVAST Software']
+  cles: ['HKLM\SOFTWARE\Avast Software', 'HKLM\SOFTWARE\WOW6432Node\Avast Software']
+  taches: ['\Avast*']
+  outil: {nom: "Avast Clear", fichiers: ["avastclear.exe"], url: "https://www.avast.com/uninstall-utility"}
+- id: avg
+  nom: "AVG"
+  motifs: ["AVG*"]
+  services: ["AVG Antivirus", "AVGSvc"]
+  pilotes: ["avgSP", "avgArPot", "avgbidsdriver", "avgVmm", "avgRdr2", "avgSnx", "avgMonFlt", "avgStm"]
+  minifiltres: ["avgSP", "avgMonFlt", "avgSnx"]
+  wfp: ["*AVG*"]
+  dossiers: ['%ProgramFiles%\AVG', '%ProgramData%\AVG']
+  cles: ['HKLM\SOFTWARE\AVG', 'HKLM\SOFTWARE\WOW6432Node\AVG']
+  taches: ['\AVG*']
+  outil: {nom: "AVG Clear", fichiers: ["avgclear.exe"], url: "https://www.avg.com/uninstallation-tool"}
+- id: eset
+  nom: "ESET"
+  motifs: ["ESET*"]
+  services: ["ekrn", "ERAAgentSvc"]
+  pilotes: ["eamonm", "ehdrv", "epfwwfp", "edevmon", "eelam", "epfw", "EpfwLWF", "ekbdflt"]
+  minifiltres: ["eamonm", "ehdrv"]
+  wfp: ["*ESET*"]
+  dossiers: ['%ProgramFiles%\ESET', '%ProgramData%\ESET']
+  cles: ['HKLM\SOFTWARE\ESET']
+  taches: ['\ESET*']
+  outil: {nom: "ESET Uninstaller", fichiers: ["ESETUninstaller.exe"], url: "https://support.eset.com/fr/kb2289"}
+- id: kaspersky
+  nom: "Kaspersky"
+  motifs: ["Kaspersky*"]
+  services: ["AVP", "AVP.*", "klnagent", "KSDE*"]
+  pilotes: ["klif", "kneps", "klwfp", "klflt", "klim6", "klhk", "kldisk", "klupd*", "klbackupflt", "cm_km"]
+  minifiltres: ["klif", "klflt", "klbackupflt"]
+  wfp: ["*Kaspersky*"]
+  dossiers: ['%ProgramFiles(x86)%\Kaspersky Lab', '%ProgramFiles%\Kaspersky Lab', '%ProgramData%\Kaspersky Lab']
+  cles: ['HKLM\SOFTWARE\KasperskyLab', 'HKLM\SOFTWARE\WOW6432Node\KasperskyLab']
+  taches: ['\Kaspersky*']
+  outil: {nom: "kavremover", fichiers: ["kavremvr.exe", "kavremover.exe"], url: "https://support.kaspersky.com/common/uninstall/1464"}
+- id: bitdefender
+  nom: "Bitdefender"
+  motifs: ["Bitdefender*"]
+  services: ["VSSERV", "EPSecurityService", "EPIntegrationService", "EPProtectedService", "bdredline", "UPDATESRV"]
+  pilotes: ["trufos", "gzflt", "bdfwfpf", "bdelam", "avc3", "avckf", "bddevflt", "edrsensor"]
+  minifiltres: ["gzflt", "trufos", "avc3"]
+  wfp: ["*Bitdefender*"]
+  dossiers: ['%ProgramFiles%\Bitdefender', '%ProgramFiles%\Bitdefender Agent', '%ProgramData%\Bitdefender']
+  cles: ['HKLM\SOFTWARE\Bitdefender']
+  taches: ['\Bitdefender*']
+  outil: {nom: "Bitdefender Uninstall Tool", fichiers: ["BEST_uninstallTool.exe", "Bitdefender_Uninstall_Tool.exe", "UninstallTool.exe"], url: "https://www.bitdefender.fr/consumer/support/answer/2791/"}
+- id: sophos
+  nom: "Sophos"
+  motifs: ["Sophos*"]
+  services: ["Sophos Endpoint Defense Service", "SAVService", "Sophos MCS Agent", "Sophos Health Service", "SntpService"]
+  pilotes: ["SophosED", "savonaccess", "sophosntplwf", "SophosEL"]
+  minifiltres: ["SophosED", "savonaccess"]
+  wfp: ["*Sophos*"]
+  dossiers: ['%ProgramFiles%\Sophos', '%ProgramFiles(x86)%\Sophos', '%ProgramData%\Sophos']
+  cles: ['HKLM\SOFTWARE\Sophos', 'HKLM\SOFTWARE\WOW6432Node\Sophos']
+  taches: ['\Sophos*']
+  outil: {nom: "SophosZap", fichiers: ["SophosZap.exe"], url: "https://support.sophos.com/support/s/article/KB-000033686"}
+- id: trendmicro
+  nom: "Trend Micro"
+  motifs: ["Trend Micro*"]
+  services: ["ntrtscan", "TmListen", "Amsp", "TMBMServer", "TmPfw", "TMiACAgentSvc"]
+  pilotes: ["tmcomm", "tmactmon", "tmevtmgr", "TMEBC", "tmusa", "tmwfp", "tmumh", "TMLWF"]
+  minifiltres: ["tmeyes", "tmactmon"]
+  wfp: ["*Trend Micro*"]
+  dossiers: ['%ProgramFiles(x86)%\Trend Micro', '%ProgramFiles%\Trend Micro', '%ProgramData%\Trend Micro']
+  cles: ['HKLM\SOFTWARE\TrendMicro', 'HKLM\SOFTWARE\WOW6432Node\TrendMicro']
+  taches: ['\Trend Micro*']
+  outil: {nom: "Trend Micro Uninstall Tool", fichiers: ["TMUninstall.exe", "SupportTool.exe"], url: "https://helpcenter.trendmicro.com/fr-fr/article/tmka-19554"}
+- id: office
+  nom: "Microsoft Office / Microsoft 365"
+  office: true
+  motifs: ["Microsoft Office*", "Microsoft 365*", "Office 16 Click-to-Run*"]
+  dossiers: []
+  outil: {nom: "Microsoft Support and Recovery Assistant (SaRAcmd)", fichiers: ["SaRAcmd.exe"], url: "https://aka.ms/SaRA_CommandLineVersionFiles", args: ["-S", "OfficeScrubScenario", "-AcceptEula", "-OfficeVersion", "All"]}

@@ -17,10 +17,26 @@ const regHeader = "Windows Registry Editor Version 5.00"
 // ExportReg exporte une clé et ses sous-clés au format .reg de Regedit
 // (UTF-16 LE avec BOM), réimportable par « reg import » ou ImportReg.
 func ExportReg(reg winutil.Registry, root winutil.Root, path string) ([]byte, error) {
+	return ExportRegKeys(reg, KeyRef{Root: root, Path: path})
+}
+
+// KeyRef désigne une clé de registre.
+type KeyRef struct {
+	Root winutil.Root
+	Path string
+}
+
+// String rend « HKEY_LOCAL_MACHINE\… ».
+func (k KeyRef) String() string { return k.Root.String() + `\` + strings.Trim(k.Path, `\`) }
+
+// ExportRegKeys exporte plusieurs clés dans un même fichier .reg.
+func ExportRegKeys(reg winutil.Registry, keys ...KeyRef) ([]byte, error) {
 	var b strings.Builder
 	b.WriteString(regHeader + "\r\n\r\n")
-	if err := exportKey(&b, reg, root, strings.Trim(path, `\`)); err != nil {
-		return nil, err
+	for _, k := range keys {
+		if err := exportKey(&b, reg, k.Root, strings.Trim(k.Path, `\`)); err != nil {
+			return nil, err
+		}
 	}
 	return encodeUTF16(b.String()), nil
 }

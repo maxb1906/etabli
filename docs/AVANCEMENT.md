@@ -8,7 +8,7 @@ Dernière mise à jour : 2026-11-30.
 | J1 Socle `pkg/*` | fait |
 | J2 Loupe | fait |
 | J3 Équerre | fait |
-| J4 Purge | à faire |
+| J4 Purge | fait |
 | J5 Baluchon | à faire |
 | J6 Console Établi | à faire |
 | J7 CI, docs, recette | à faire |
@@ -18,9 +18,10 @@ Dernière mise à jour : 2026-11-30.
 - `pkg/contract`, `pkg/cli`, `pkg/i18n`, `pkg/report`, `pkg/safety`, `pkg/winutil`, `pkg/gui`, avec tests.
 - Loupe : collecteurs (démarrage, session, instabilité, minidumps, fiabilité, consommation, énergie), règles YAML, rapport, comparaison, CLI `diagnose`/`compare`, GUI 8 onglets, tests unitaires et d'intégration.
 - Équerre : profils YAML (héritage, signature), moteur parallèle, catalogue complet (33 contrôles, 10 familles), bibliothèque d'agents, PV de remise, CLI `check`/`pv`/`profiles`/`validate`/`catalog`, GUI avec éditeur de profils, 3 profils d'exemple.
+- Purge : profils (inactifs, .bak, orphelins, SID inconnus, archives Baluchon), résidus (10 signatures d'éditeurs, outils officiels, Office, génériques), caches (temp, WER, DO, icônes, polices, WU, Store, DISM/SFC, Windows.old), plan/simulation, point de restauration, corbeille, journal, `undo`, historique, GUI avec confirmation et élévation à l'action.
 
 ## Reste
-- Purge, Baluchon, console (J4 à J6), documentation finale (J7).
+- Baluchon, console (J5 à J6), documentation finale (J7).
 
 ## Bloquants
 - Aucun. Les API Windows ne s'exécutent pas sur la machine de dev (Linux ARM64) : elles sont validées
