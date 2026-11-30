@@ -1,0 +1,47 @@
+# Profil de base : socle commun à tous les postes. Les profils clients
+# héritent de ce fichier (herite: base-entreprise.yaml) et surchargent ou
+# désactivent des contrôles (desactive: true).
+profil: "Base entreprise — poste standard"
+version: 1
+controles:
+  - id: identite.hostname
+    regle: { regex: "^[A-Z0-9-]{3,15}$" }
+    gravite: avertissement
+  - id: licences.windows
+    editions: [Professional, Enterprise, Education]
+    gravite: bloquant
+  - id: agents.antivirus
+    age_max_jours: 3
+    gravite: bloquant
+  - id: maj.build_min
+    build: 19045
+    ubr_min: 0
+    gravite: avertissement
+  - id: maj.recentes
+    jours_max: 35
+    gravite: avertissement
+  - id: maj.redemarrage
+    gravite: avertissement
+  - id: securite.bitlocker
+    lecteur: "C:"
+    gravite: bloquant
+  - id: securite.secureboot
+    gravite: avertissement
+  - id: securite.tpm
+    version_min: "2.0"
+    gravite: avertissement
+  - id: securite.parefeu
+    profils: [domaine, prive, public]
+    gravite: bloquant
+  - id: materiel.peripheriques
+    gravite: avertissement
+  - id: materiel.disque
+    lecteur: "C:"
+    libre_go_min: 20
+    gravite: avertissement
+  - id: materiel.ram
+    go_min: 8
+    gravite: info
+  - id: apps.interdites
+    logiciels: ["*CCleaner*", "*uTorrent*", "*TeamViewer*"]
+    gravite: avertissement

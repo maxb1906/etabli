@@ -1,0 +1,55 @@
+# Poste joint au domaine AD et à Entra ID (jonction hybride), avec agent RMM.
+# Adapter les noms DNS, l'OU et les imprimantes au client.
+profil: "Poste hybride AD + Entra ID"
+version: 1
+client: "Client exemple"
+herite: base-entreprise.yaml
+controles:
+  - id: identite.hostname
+    regle: { regex: "^PC-[A-Z]{3}-\\d{4}$" }
+    gravite: bloquant
+  - id: identite.jonction
+    attendu: hybride
+    gravite: bloquant
+  - id: identite.ou
+    attendu: "OU=Postes,DC=exemple,DC=local"
+    gravite: avertissement
+  - id: identite.canal_securise
+    gravite: bloquant
+  - id: reseau.dns
+    noms: [intranet.exemple.local]
+    srv: true
+    gravite: bloquant
+  - id: reseau.dc
+    gravite: bloquant
+  - id: reseau.heure
+    ecart_max_s: 120
+    gravite: avertissement
+  - id: securite.bitlocker
+    lecteur: "C:"
+    sauvegarde: ad_ou_entra
+    gravite: bloquant
+  - id: securite.laps
+    mode: any
+    gravite: avertissement
+  - id: agents.service
+    nom: "Agent RMM"
+    agent: nable-nsight
+    gravite: bloquant
+  - id: impression.imprimantes
+    noms: ["\\\\print01\\Copieur-RDC"]
+    defaut: "\\\\print01\\Copieur-RDC"
+    gravite: avertissement
+  - id: licences.office
+    requis: true
+    gravite: avertissement
+  - id: apps.presentes
+    logiciels:
+      - { nom: "*Adobe Acrobat*" }
+      - { nom: "7-Zip*", version_min: "23.0" }
+    gravite: avertissement
+  - id: perso.registre
+    cle: 'HKLM\SOFTWARE\Exemple\Master'
+    valeur: Version
+    attendu: "2026.11"
+    gravite: info

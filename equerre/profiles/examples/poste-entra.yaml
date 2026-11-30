@@ -1,0 +1,32 @@
+# Poste joint à Entra ID et géré par Intune (Autopilot).
+profil: "Poste Entra ID — Intune"
+version: 1
+herite: base-entreprise.yaml
+controles:
+  - id: identite.jonction
+    attendu: entra
+    gravite: bloquant
+  - id: identite.mdm
+    attendu: true
+    gravite: bloquant
+  - id: securite.bitlocker
+    lecteur: "C:"
+    sauvegarde: entra
+    gravite: bloquant
+  - id: securite.laps
+    mode: windows
+    gravite: avertissement
+  - id: securite.admins
+    autorises: ["Administrateur", "Administrator", "*\\Global Administrator*"]
+    gravite: avertissement
+  - id: licences.office
+    requis: true
+    architecture: x64
+    gravite: avertissement
+  - id: agents.service
+    nom: "Microsoft Intune Management Extension"
+    agent: intune-ime
+    gravite: avertissement
+  - id: reseau.proxy
+    mode: aucun
+    gravite: info

@@ -7,7 +7,7 @@ Dernière mise à jour : 2026-11-30.
 | J0 Dépôt et outillage | fait |
 | J1 Socle `pkg/*` | fait |
 | J2 Loupe | fait |
-| J3 Équerre | à faire |
+| J3 Équerre | fait |
 | J4 Purge | à faire |
 | J5 Baluchon | à faire |
 | J6 Console Établi | à faire |
@@ -17,9 +17,10 @@ Dernière mise à jour : 2026-11-30.
 - Dépôt, module, Makefile, CI (Linux + windows-latest), licence GPL-3.0.
 - `pkg/contract`, `pkg/cli`, `pkg/i18n`, `pkg/report`, `pkg/safety`, `pkg/winutil`, `pkg/gui`, avec tests.
 - Loupe : collecteurs (démarrage, session, instabilité, minidumps, fiabilité, consommation, énergie), règles YAML, rapport, comparaison, CLI `diagnose`/`compare`, GUI 8 onglets, tests unitaires et d'intégration.
+- Équerre : profils YAML (héritage, signature), moteur parallèle, catalogue complet (33 contrôles, 10 familles), bibliothèque d'agents, PV de remise, CLI `check`/`pv`/`profiles`/`validate`/`catalog`, GUI avec éditeur de profils, 3 profils d'exemple.
 
 ## Reste
-- Équerre, Purge, Baluchon, console (J3 à J6), documentation finale (J7).
+- Purge, Baluchon, console (J4 à J6), documentation finale (J7).
 
 ## Bloquants
 - Aucun. Les API Windows ne s'exécutent pas sur la machine de dev (Linux ARM64) : elles sont validées
