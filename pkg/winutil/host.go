@@ -94,7 +94,7 @@ func (ExecRunner) Run(ctx context.Context, timeout time.Duration, name string, a
 		defer cancel()
 	}
 	cmd := exec.CommandContext(ctx, name, args...)
-	hideWindow(cmd)
+	HideWindow(cmd)
 	var out, errb strings.Builder
 	cmd.Stdout = &out
 	cmd.Stderr = &errb

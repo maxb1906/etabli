@@ -23,4 +23,5 @@ func Host() HostInfo {
 // IsAdmin indique si le processus a les droits administrateur.
 func IsAdmin() bool { return os.Geteuid() == 0 }
 
-func hideWindow(*exec.Cmd) {}
+// HideWindow ne fait rien hors Windows.
+func HideWindow(*exec.Cmd) {}

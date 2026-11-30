@@ -10,7 +10,7 @@ Dernière mise à jour : 2026-11-30.
 | J3 Équerre | fait |
 | J4 Purge | fait |
 | J5 Baluchon | fait |
-| J6 Console Établi | à faire |
+| J6 Console Établi | fait |
 | J7 CI, docs, recette | à faire |
 
 ## Fait
@@ -20,9 +20,10 @@ Dernière mise à jour : 2026-11-30.
 - Équerre : profils YAML (héritage, signature), moteur parallèle, catalogue complet (33 contrôles, 10 familles), bibliothèque d'agents, PV de remise, CLI `check`/`pv`/`profiles`/`validate`/`catalog`, GUI avec éditeur de profils, 3 profils d'exemple.
 - Purge : profils (inactifs, .bak, orphelins, SID inconnus, archives Baluchon), résidus (10 signatures d'éditeurs, outils officiels, Office, génériques), caches (temp, WER, DO, icônes, polices, WU, Store, DISM/SFC, Windows.old), plan/simulation, point de restauration, corbeille, journal, `undo`, historique, GUI avec confirmation et élévation à l'action.
 - Baluchon : archive `.baluchon` (tar+zstd+age, résumé scellé, scission, séquestre d'équipe), 18 catégories (favoris Chromium/Firefox, Outlook, Wi-Fi, lecteurs, imprimantes, SSH, VPN Windows/OpenVPN/WireGuard/FortiClient/Cisco, dossiers connus, confort), capture (VSS, ruche hors session), restauration simulée puis appliquée (réécriture des chemins, conflits, ACL), GUI.
+- Console Établi : détection des outils et de leur contrat, 5 scénarios (remplacement, poste lent, réinstallation, poste recyclé, ticket récurrent), reprise d'intervention, propositions Purge issues de Loupe, fiche ticket (HTML + Markdown), PV de remise, dossier d'intervention avec manifeste global SHA-256 ; test de bout en bout avec les vrais outils.
 
 ## Reste
-- Console Établi (J6), documentation finale (J7).
+- Documentation finale et recette (J7).
 
 ## Bloquants
 - Aucun. Les API Windows ne s'exécutent pas sur la machine de dev (Linux ARM64) : elles sont validées

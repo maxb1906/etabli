@@ -15,7 +15,8 @@ import (
 
 const createNoWindow = 0x08000000
 
-func hideWindow(cmd *exec.Cmd) {
+// HideWindow lance la commande sans fenêtre de console.
+func HideWindow(cmd *exec.Cmd) {
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: createNoWindow}
 }
 
