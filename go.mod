@@ -3,7 +3,9 @@ module github.com/maxb1906/etabli
 go 1.27.4
 
 require (
+	filippo.io/age v1.3.2
 	github.com/go-ole/go-ole v1.3.0
+	github.com/klauspost/compress v1.20.5
 	github.com/wailsapp/wails/v2 v2.17.1
 	github.com/yusufpapurcu/wmi v1.2.4
 	golang.org/x/sys v0.50.0
@@ -12,6 +14,7 @@ require (
 )
 
 require (
+	filippo.io/hpke v0.4.0 // indirect
 	git.sr.ht/~jackmordaunt/go-toast/v2 v2.0.3 // indirect
 	github.com/bep/debounce v1.2.1 // indirect
 	github.com/gabriel-vasile/mimetype v1.4.16 // indirect
@@ -27,6 +30,7 @@ require (
 	github.com/leaanthony/u v1.1.1 // indirect
 	github.com/mattn/go-colorable v0.1.15 // indirect
 	github.com/mattn/go-isatty v0.0.22 // indirect
+	github.com/pierrec/lz4/v4 v4.1.34 // indirect
 	github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c // indirect
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/rivo/uniseg v0.4.7 // indirect
