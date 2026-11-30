@@ -323,6 +323,17 @@ func TestNoTrashUsesWMI(t *testing.T) {
 	}
 }
 
+func TestIsTempProfile(t *testing.T) {
+	for p, want := range map[string]bool{
+		`C:\Users\TEMP`: true, `C:\Users\TEMP.ACME.000`: true, `C:\Users\temp`: true,
+		`C:\Users\jdupont`: false, `C:\Users\tempo`: false, `C:\Users\RUNNER~1\AppData\Local\Temp\x\Users\ancien`: false,
+	} {
+		if IsTempProfile(p) != want {
+			t.Errorf("%s : %v", p, !want)
+		}
+	}
+}
+
 func TestHelpers(t *testing.T) {
 	if exePath(`"C:\Program Files\X\u.exe" /S`) != `C:\Program Files\X\u.exe` || exePath(`C:\X\unins000.exe /SILENT`) != `C:\X\unins000.exe` {
 		t.Fatal("exePath")

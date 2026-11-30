@@ -54,6 +54,14 @@ func isUserSID(sid string) bool {
 	return strings.HasPrefix(sid, "S-1-5-21-") || strings.HasPrefix(sid, "S-1-12-1-")
 }
 
+// IsTempProfile reconnaît un dossier de profil temporaire (C:\Users\TEMP,
+// C:\Users\TEMP.DOMAINE.000) d'après son nom, jamais d'après le reste du
+// chemin (qui peut contenir …\AppData\Local\Temp\…).
+func IsTempProfile(path string) bool {
+	base := strings.ToUpper(filepath.Base(strings.ReplaceAll(path, `\`, string(filepath.Separator))))
+	return base == "TEMP" || strings.HasPrefix(base, "TEMP.")
+}
+
 // ReadProfiles lit ProfileList et complète chaque profil.
 func ReadProfiles(c *Ctx) ([]Profile, error) {
 	keys, err := c.Reg.Subkeys(winutil.HKLM, profileList)
@@ -75,7 +83,7 @@ func ReadProfiles(c *Ctx) ([]Profile, error) {
 		p.Current = sid == cur
 		p.Account, p.Resolved = c.Sys.ResolveSID(sid)
 		p.Exists = exists(p.Path)
-		p.Temp = strings.Contains(strings.ToUpper(p.Path), `\TEMP`) || strings.HasSuffix(strings.ToUpper(p.Path), "TEMP")
+		p.Temp = IsTempProfile(p.Path)
 		hi, okh := winutil.GetInt(c.Reg, winutil.HKLM, kp, "LocalProfileUnloadTimeHigh")
 		lo, okl := winutil.GetInt(c.Reg, winutil.HKLM, kp, "LocalProfileUnloadTimeLow")
 		if okh && okl {

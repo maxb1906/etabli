@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -36,6 +37,9 @@ func TestContract(t *testing.T) {
 }
 
 func TestPlanApplyDryRun(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("simulation hors Windows ; sous Windows, couvert par les tests d'intégration")
+	}
 	root := t.TempDir()
 	t.Setenv("PURGE_ROOT", root)
 	t.Setenv("PURGE_DATA", filepath.Join(root, "data"))

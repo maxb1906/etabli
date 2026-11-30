@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -29,6 +30,9 @@ func TestContract(t *testing.T) {
 }
 
 func TestCaptureRestoreCLI(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("simulation hors Windows ; sous Windows, couvert par les tests d'intégration")
+	}
 	root := t.TempDir()
 	home := filepath.Join(root, "profil")
 	t.Setenv("BALUCHON_PROFILE", home)
