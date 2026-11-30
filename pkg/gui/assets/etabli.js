@@ -5,7 +5,7 @@
   let langListeners = [];
   E.info = null;
 
-  E.common = () => window.go.gui.Common;
+  E.common = () => window.go.gui.UI;
   E.app = () => window.go.main.App;
 
   E.t = function (key, vars) {

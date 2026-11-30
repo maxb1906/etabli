@@ -41,7 +41,8 @@ dist:
 		else echo "(absent) $$dir"; fi; \
 	done
 	@cp -f LICENSE "$(DIST)/LICENSE.txt"
-	@if [ -d equerre/profiles/examples ]; then mkdir -p "$(DIST)/profils" && cp -f equerre/profiles/examples/*.yaml "$(DIST)/profils/"; fi
+	@mkdir -p "$(DIST)/profils" && cp -f equerre/profiles/examples/*.yaml "$(DIST)/profils/"
+	@cp -f purge/internal/actions/vendors.yaml "$(DIST)/vendors.exemple.yaml"
 	@cd "$(DIST)" && (sha256sum *.exe > SHA256SUMS 2>/dev/null || true)
 
 clean:

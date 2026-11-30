@@ -31,7 +31,8 @@ import (
 //go:embed assets
 var assets embed.FS
 
-// Common regroupe les méthodes communes exposées au front.
+// Common est l'API Go commune aux interfaces des outils (contexte Wails,
+// événements, langue, exécution des commandes en interne).
 type Common struct {
 	tool *cli.Tool
 	mu   sync.Mutex
@@ -73,12 +74,14 @@ func (c *Common) Lang() string {
 }
 
 // Info renvoie la description de l'outil et du poste.
-func (c *Common) Info() Info {
+func (u *UI) Info() Info {
+	c := u.c
 	return Info{Tool: c.tool.Name, Title: c.tool.Title.In(c.Lang()), Version: c.tool.Version, Lang: c.Lang(), Host: c.host, Admin: c.host.Admin, Writes: c.tool.Writes}
 }
 
 // Messages renvoie le catalogue de la langue demandée et la mémorise.
-func (c *Common) Messages(lang string) map[string]string {
+func (u *UI) Messages(lang string) map[string]string {
+	c := u.c
 	lang = i18n.Normalize(lang)
 	c.mu.Lock()
 	c.lang = lang
@@ -87,13 +90,16 @@ func (c *Common) Messages(lang string) map[string]string {
 }
 
 // Contract renvoie la description --contract de l'outil.
-func (c *Common) Contract() contract.Info { return c.tool.Contract() }
+func (u *UI) Contract() contract.Info { return u.c.tool.Contract() }
+
+// DefaultOut propose un dossier de résultats.
+func (u *UI) DefaultOut() string { return u.c.DefaultOut() }
 
 // DefaultOut propose un dossier de résultats.
 func (c *Common) DefaultOut() string { return cli.DefaultOut(c.tool.Name, c.host.Name) }
 
 // OpenPath ouvre un fichier ou un dossier dans l'Explorateur.
-func (c *Common) OpenPath(path string) error {
+func (u *UI) OpenPath(path string) error {
 	if path == "" {
 		return errors.New("chemin vide")
 	}
@@ -101,7 +107,8 @@ func (c *Common) OpenPath(path string) error {
 }
 
 // ChooseFile ouvre un sélecteur de fichier. pattern ex. « *.yaml;*.yml ».
-func (c *Common) ChooseFile(title, name, pattern string) (string, error) {
+func (u *UI) ChooseFile(title, name, pattern string) (string, error) {
+	c := u.c
 	opts := wruntime.OpenDialogOptions{Title: title}
 	if pattern != "" {
 		opts.Filters = []wruntime.FileFilter{{DisplayName: name, Pattern: pattern}}
@@ -110,12 +117,14 @@ func (c *Common) ChooseFile(title, name, pattern string) (string, error) {
 }
 
 // ChooseDir ouvre un sélecteur de dossier.
-func (c *Common) ChooseDir(title string) (string, error) {
+func (u *UI) ChooseDir(title string) (string, error) {
+	c := u.c
 	return wruntime.OpenDirectoryDialog(c.Ctx(), wruntime.OpenDialogOptions{Title: title, CanCreateDirectories: true})
 }
 
 // ChooseSave ouvre une boîte « Enregistrer sous ».
-func (c *Common) ChooseSave(title, def, pattern string) (string, error) {
+func (u *UI) ChooseSave(title, def, pattern string) (string, error) {
+	c := u.c
 	opts := wruntime.SaveDialogOptions{Title: title, DefaultFilename: def}
 	if pattern != "" {
 		opts.Filters = []wruntime.FileFilter{{DisplayName: pattern, Pattern: pattern}}
@@ -124,23 +133,31 @@ func (c *Common) ChooseSave(title, def, pattern string) (string, error) {
 }
 
 // CopyText copie un texte dans le presse-papiers.
-func (c *Common) CopyText(text string) error {
+func (u *UI) CopyText(text string) error {
+	c := u.c
 	return wruntime.ClipboardSetText(c.Ctx(), text)
 }
 
 // ReadText lit un fichier texte produit par l'outil (rapport Markdown…).
-func (c *Common) ReadText(path string) (string, error) {
+func (u *UI) ReadText(path string) (string, error) {
 	b, err := os.ReadFile(path)
 	return string(b), err
 }
 
 // RelaunchAdmin relance l'outil élevé puis ferme l'instance courante.
-func (c *Common) RelaunchAdmin() error {
+func (u *UI) RelaunchAdmin() error {
+	c := u.c
 	if err := winutil.RelaunchElevated(nil); err != nil {
 		return err
 	}
 	wruntime.Quit(c.Ctx())
 	return nil
+}
+
+// UI regroupe les méthodes exposées au JavaScript (window.go.gui.UI) ;
+// Common reste l'API Go des outils et n'est pas exposée.
+type UI struct {
+	c *Common
 }
 
 // mergedFS sert /common/* depuis les actifs communs et le reste depuis le
@@ -197,7 +214,7 @@ func Run(tool *cli.Tool, lang string, front fs.FS, app any, startup func(*Common
 				startup(c)
 			}
 		},
-		Bind: []any{c, app},
+		Bind: []any{&UI{c: c}, app},
 		Windows: &windows.Options{
 			WebviewUserDataPath: webviewDir(tool.Name),
 		},
