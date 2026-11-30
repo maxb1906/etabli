@@ -139,3 +139,17 @@ func VerifyManifest(root string) ([]string, error) {
 	}
 	return bad, nil
 }
+
+// ArtefactDir crée et renvoie le dossier artefacts/.
+func (o *OutDir) ArtefactDir() (string, error) {
+	p := filepath.Join(o.Root, ArtefactsDir)
+	return p, os.MkdirAll(p, 0o700)
+}
+
+// PruneArtefacts supprime artefacts/ s'il est resté vide.
+func (o *OutDir) PruneArtefacts() {
+	p := filepath.Join(o.Root, ArtefactsDir)
+	if entries, err := os.ReadDir(p); err == nil && len(entries) == 0 {
+		os.Remove(p)
+	}
+}

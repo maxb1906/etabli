@@ -58,7 +58,9 @@
   };
   E.err = (e) => E.toast(E.t('gui.error') + ' : ' + (e && e.message ? e.message : e), 'fail');
 
-  E.on = (ev, fn) => window.runtime.EventsOn(ev, fn);
+  // Un seul gestionnaire par événement : un nouvel abonnement remplace l'ancien.
+  const offs = {};
+  E.on = (ev, fn) => { if (offs[ev]) offs[ev](); offs[ev] = window.runtime.EventsOn(ev, fn); };
 
   E.sevLabel = (s) => E.t('sev.' + s);
   E.findings = function (list, opts) {

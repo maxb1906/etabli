@@ -7,6 +7,8 @@ require (
 	github.com/wailsapp/wails/v2 v2.17.1
 	github.com/yusufpapurcu/wmi v1.2.4
 	golang.org/x/sys v0.50.0
+	golang.org/x/text v0.42.0
+	gopkg.in/yaml.v3 v3.0.1
 )
 
 require (
@@ -35,5 +37,4 @@ require (
 	github.com/wailsapp/go-webview2 v1.0.22 // indirect
 	golang.org/x/crypto v0.57.0 // indirect
 	golang.org/x/net v0.60.0 // indirect
-	golang.org/x/text v0.42.0 // indirect
 )

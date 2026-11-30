@@ -7,7 +7,9 @@ package gui
 import (
 	"context"
 	"embed"
+	"encoding/json"
 	"errors"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -205,4 +207,46 @@ func Run(tool *cli.Tool, lang string, front fs.FS, app any, startup func(*Common
 		return contract.ExitError
 	}
 	return contract.ExitOK
+}
+
+// RunResult est le résultat d'une commande exécutée depuis l'interface.
+type RunResult struct {
+	Code   int              `json:"code"`
+	Out    string           `json:"out"`
+	Result *contract.Result `json:"result"`
+	Error  string           `json:"error,omitempty"`
+}
+
+var runMu sync.Mutex
+
+// RunCommand exécute une commande de l'outil en interne (mêmes sorties que
+// la CLI) et relit result.json. args ne contient ni --out ni --lang.
+func (c *Common) RunCommand(out string, args ...string) RunResult {
+	runMu.Lock()
+	defer runMu.Unlock()
+	if out == "" {
+		out = c.DefaultOut()
+	}
+	c.tool.OnProgress = func(pct int, label string) { c.Emit("progress", pct, label) }
+	defer func() { c.tool.OnProgress = nil }()
+	var errb strings.Builder
+	full := append(append([]string{}, args...), "--out", out, "--lang", c.Lang(), "--quiet")
+	code := c.tool.MainIO(full, io.Discard, &errb)
+	rr := RunResult{Code: code, Out: out, Error: strings.TrimSpace(errb.String())}
+	if res, err := ReadResult(out); err == nil {
+		rr.Result = res
+	} else if rr.Error == "" {
+		rr.Error = err.Error()
+	}
+	return rr
+}
+
+// ReadResult relit result.json d'un dossier de sortie.
+func ReadResult(out string) (*contract.Result, error) {
+	b, err := os.ReadFile(filepath.Join(out, contract.ResultFile))
+	if err != nil {
+		return nil, err
+	}
+	var res contract.Result
+	return &res, json.Unmarshal(b, &res)
 }

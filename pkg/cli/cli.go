@@ -36,6 +36,9 @@ type Tool struct {
 	Bundle   *i18n.Bundle
 	// GUI lance l'interface graphique (appelé sans argument).
 	GUI func(lang string) int
+	// OnProgress reçoit la progression des commandes (renseigné par la GUI,
+	// qui exécute les commandes en interne).
+	OnProgress func(pct int, label string)
 }
 
 // Command est une commande CLI.
@@ -115,6 +118,13 @@ func (c *Context) Logf(format string, a ...any) {
 		return
 	}
 	fmt.Fprintf(c.Stderr, format+"\n", a...)
+}
+
+// Progress signale l'avancement (0 à 100) à l'interface, s'il y en a une.
+func (c *Context) Progress(pct int, label string) {
+	if c.Tool.OnProgress != nil {
+		c.Tool.OnProgress(pct, label)
+	}
 }
 
 // T traduit une clé dans la langue de l'exécution.

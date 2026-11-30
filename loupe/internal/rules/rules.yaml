@@ -1,0 +1,291 @@
+# Règles de conclusions de Loupe (embarquées). Voir rules.go pour la syntaxe.
+# Les chemins désignent les noms JSON de result.json → data.
+
+# --- Démarrage -------------------------------------------------------------
+- id: boot.tres_lent
+  si: "boot.dernier.total_ms > 120000"
+  gravite: haute
+  titre:
+    fr: "Démarrage très lent : {total_s} s au dernier démarrage"
+    en: "Very slow boot: {total_s} s at last boot"
+  pistes:
+    fr: ["Traiter les éléments qui ralentissent le démarrage listés ci-dessous", "Vérifier l'état du disque (SSD recommandé)"]
+    en: ["Address the boot degradations listed below", "Check disk health (SSD recommended)"]
+
+- id: boot.lent
+  si: "boot.moyenne_ms > 60000"
+  gravite: moyenne
+  titre:
+    fr: "Démarrage lent : {valeur} ms en moyenne sur la période"
+    en: "Slow boot: {valeur} ms on average over the period"
+  pistes:
+    fr: ["Réduire les applications au démarrage", "Vérifier les services en échec et les GPO"]
+    en: ["Reduce startup applications", "Check failing services and GPOs"]
+
+- id: boot.slow.service
+  si: "boot.degradations[type=service].degradation_ms > 5000"
+  gravite: haute
+  titre:
+    fr: "Le service {nom} retarde le démarrage de {degradation_s} s"
+    en: "Service {nom} delays boot by {degradation_s} s"
+  pistes:
+    fr: ["Passer le service en démarrage différé", "Vérifier l'éditeur / mettre à jour"]
+    en: ["Set the service to delayed start", "Check the vendor / update"]
+
+- id: boot.slow.driver
+  si: "boot.degradations[type=pilote].degradation_ms > 3000"
+  gravite: haute
+  titre:
+    fr: "Le pilote {nom} ({fichier}) retarde le démarrage de {degradation_s} s"
+    en: "Driver {nom} ({fichier}) delays boot by {degradation_s} s"
+  pistes:
+    fr: ["Mettre à jour le pilote depuis le site du constructeur", "Désactiver le périphérique s'il est inutile"]
+    en: ["Update the driver from the manufacturer's website", "Disable the device if unused"]
+
+- id: boot.slow.app
+  si: "boot.degradations[type=application].degradation_ms > 5000"
+  gravite: moyenne
+  titre:
+    fr: "L'application {nom} ralentit le démarrage de {degradation_s} s"
+    en: "Application {nom} slows boot by {degradation_s} s"
+  pistes:
+    fr: ["Désactiver son lancement au démarrage (Gestionnaire des tâches)", "Mettre à jour l'application"]
+    en: ["Disable it at startup (Task Manager)", "Update the application"]
+
+- id: shutdown.lent
+  si: "boot.arrets_lents.degradation_ms > 10000"
+  gravite: basse
+  titre:
+    fr: "{nom} ralentit l'arrêt de {degradation_s} s"
+    en: "{nom} slows shutdown by {degradation_s} s"
+  pistes:
+    fr: ["Mettre à jour ou désinstaller l'élément désigné"]
+    en: ["Update or remove the named item"]
+
+- id: uptime.demarrage_rapide
+  si: "boot.uptime_jours > 14"
+  gravite: moyenne
+  titre:
+    fr: "Le noyau n'a pas redémarré depuis {valeur} jours"
+    en: "The kernel has not restarted for {valeur} days"
+  pistes:
+    fr: ["Faire un vrai redémarrage (Redémarrer, pas Arrêter : le démarrage rapide conserve la session noyau)", "Envisager de désactiver le démarrage rapide (HiberbootEnabled)"]
+    en: ["Do a real restart (Restart, not Shut down: Fast Startup keeps the kernel session)", "Consider disabling Fast Startup (HiberbootEnabled)"]
+
+# --- Ouverture de session --------------------------------------------------
+- id: gpo.utilisateur.lent
+  si: "session.gpo.utilisateur_ms > 30000"
+  gravite: moyenne
+  titre:
+    fr: "Traitement des GPO utilisateur lent : {valeur} ms"
+    en: "Slow user GPO processing: {valeur} ms"
+  pistes:
+    fr: ["Voir les extensions (CSE) les plus lentes", "Vérifier la joignabilité des contrôleurs de domaine et des partages"]
+    en: ["See the slowest client-side extensions (CSE)", "Check domain controller and share reachability"]
+
+- id: gpo.ordinateur.lent
+  si: "session.gpo.ordinateur_ms > 30000"
+  gravite: moyenne
+  titre:
+    fr: "Traitement des GPO ordinateur lent : {valeur} ms"
+    en: "Slow computer GPO processing: {valeur} ms"
+  pistes:
+    fr: ["Voir les extensions (CSE) les plus lentes", "Vérifier les scripts de démarrage et le déploiement de logiciels par GPO"]
+    en: ["See the slowest client-side extensions (CSE)", "Check startup scripts and GPO software deployment"]
+
+- id: gpo.cse.lente
+  si: "session.gpo.cse.temps_ms > 10000"
+  gravite: moyenne
+  titre:
+    fr: "L'extension GPO « {nom} » a pris {temps_s} s"
+    en: "GPO extension \"{nom}\" took {temps_s} s"
+  pistes:
+    fr: ["Vérifier les stratégies de ce type (lecteurs, imprimantes, installation de logiciels…)"]
+    en: ["Check policies of this type (drives, printers, software installation…)"]
+
+- id: gpo.script.lent
+  si: "session.gpo.scripts.temps_ms > 15000"
+  gravite: moyenne
+  titre:
+    fr: "Script de session lent : {nom} ({temps_s} s)"
+    en: "Slow logon script: {nom} ({temps_s} s)"
+  pistes:
+    fr: ["Rendre le script asynchrone ou le remplacer par des préférences GPO"]
+    en: ["Make the script asynchronous or replace it with GPO preferences"]
+
+- id: services.echecs
+  si: "session.services.occurrences >= 3"
+  gravite: moyenne
+  titre:
+    fr: "Le service {nom} est en échec ou en timeout ({occurrences} fois)"
+    en: "Service {nom} failed or timed out ({occurrences} times)"
+  pistes:
+    fr: ["Vérifier le compte et les dépendances du service", "Réinstaller ou désinstaller le logiciel associé (Purge : résidus)"]
+    en: ["Check the service account and dependencies", "Reinstall or remove the related software (Purge: residues)"]
+  renvoi: "purge:residues.generic"
+
+- id: profil.temporaire
+  si: "session.profil.temporaire > 0"
+  gravite: haute
+  titre:
+    fr: "Ouverture de session avec un profil temporaire ({valeur} fois)"
+    en: "Logon with a temporary profile ({valeur} times)"
+  pistes:
+    fr: ["Réparer le profil corrompu (clé .bak dans ProfileList) avec Purge", "Sauvegarder les données de l'utilisateur avant toute réparation (Baluchon)"]
+    en: ["Repair the corrupted profile (.bak key in ProfileList) with Purge", "Back up the user's data before any repair (Baluchon)"]
+  renvoi: "purge:profiles.corrupt"
+
+- id: profil.fuites
+  si: "session.profil.fuites_registre >= 5"
+  gravite: basse
+  titre:
+    fr: "{valeur} fuites de ruche à la fermeture de session (événement 1530)"
+    en: "{valeur} hive leaks at logoff (event 1530)"
+  pistes:
+    fr: ["Identifier l'application qui garde le registre ouvert (souvent antivirus ou imprimante)"]
+    en: ["Identify the application keeping the registry open (often antivirus or printer)"]
+
+- id: demarrage.nombreuses
+  si: "session.demarrage.actives > 15"
+  gravite: basse
+  titre:
+    fr: "{valeur} applications lancées à l'ouverture de session"
+    en: "{valeur} applications launched at logon"
+  pistes:
+    fr: ["Désactiver les applications inutiles au démarrage (Gestionnaire des tâches > Démarrage)"]
+    en: ["Disable unnecessary startup apps (Task Manager > Startup)"]
+
+- id: lecteur.injoignable
+  si: "session.lecteurs[joignable=false].chemin != \"\""
+  gravite: moyenne
+  titre:
+    fr: "Le lecteur réseau {nom} ({chemin}) est injoignable et peut bloquer la session"
+    en: "Network drive {nom} ({chemin}) is unreachable and may block logon"
+  pistes:
+    fr: ["Supprimer le mappage obsolète ou corriger le serveur"]
+    en: ["Remove the stale mapping or fix the server"]
+
+# --- Instabilité -----------------------------------------------------------
+- id: bsod.driver.recurrent
+  si: "bsod.groupes[microsoft=false,module!=].occurrences >= 2"
+  gravite: critique
+  titre:
+    fr: "{occurrences} écrans bleus liés à {nom} ({editeur}, {date_pilote}) — confiance {confiance}"
+    en: "{occurrences} blue screens linked to {nom} ({editeur}, {date_pilote}) — confidence {confiance}"
+  pistes:
+    fr: ["Mettre à jour ou revenir en arrière sur le pilote", "Confirmer avec !analyze -v (cdb.exe posé à côté de Loupe)"]
+    en: ["Update or roll back the driver", "Confirm with !analyze -v (cdb.exe next to Loupe)"]
+
+- id: bsod.recurrent
+  si: "bsod.total_30j >= 2"
+  gravite: haute
+  titre:
+    fr: "{valeur} écrans bleus en 30 jours"
+    en: "{valeur} blue screens in 30 days"
+  pistes:
+    fr: ["Voir la chronologie et les codes d'arrêt ci-dessous", "Mettre à jour pilotes et BIOS"]
+    en: ["See the timeline and stop codes below", "Update drivers and BIOS"]
+
+- id: bsod.unique
+  si: "bsod.total_30j == 1"
+  gravite: moyenne
+  titre:
+    fr: "Un écran bleu en 30 jours"
+    en: "One blue screen in 30 days"
+  pistes:
+    fr: ["Surveiller la récurrence ; voir le code d'arrêt ci-dessous"]
+    en: ["Watch for recurrence; see the stop code below"]
+
+- id: arrets.brutaux
+  si: "bsod.brutaux_30j >= 3"
+  gravite: moyenne
+  titre:
+    fr: "{valeur} arrêts non propres en 30 jours (coupure, bouton, gel)"
+    en: "{valeur} unexpected shutdowns in 30 days (power loss, button, freeze)"
+  pistes:
+    fr: ["Vérifier l'alimentation et la température", "Interroger l'utilisateur sur les gels"]
+    en: ["Check power supply and temperature", "Ask the user about freezes"]
+
+- id: whea.erreurs
+  si: "bsod.whea.total >= 1"
+  gravite: haute
+  titre:
+    fr: "{valeur} erreurs matérielles WHEA (processeur, mémoire, PCIe)"
+    en: "{valeur} WHEA hardware errors (CPU, memory, PCIe)"
+  pistes:
+    fr: ["Lancer le diagnostic matériel du constructeur", "Mettre à jour le BIOS et le chipset"]
+    en: ["Run the manufacturer's hardware diagnostic", "Update BIOS and chipset"]
+
+# --- Fiabilité -------------------------------------------------------------
+- id: wu.echecs.repetes
+  si: "fiabilite.maj_echec_30j >= 3"
+  gravite: moyenne
+  titre:
+    fr: "{valeur} échecs de mise à jour Windows en 30 jours"
+    en: "{valeur} Windows Update failures in 30 days"
+  pistes:
+    fr: ["Réinitialiser le cache Windows Update (Purge)", "Puis DISM /RestoreHealth et sfc /scannow"]
+    en: ["Reset the Windows Update cache (Purge)", "Then DISM /RestoreHealth and sfc /scannow"]
+  renvoi: "purge:cache.wu"
+
+- id: appli.plantages
+  si: "fiabilite.applis.plantages >= 5"
+  gravite: moyenne
+  titre:
+    fr: "{nom} a planté {plantages} fois"
+    en: "{nom} crashed {plantages} times"
+  pistes:
+    fr: ["Mettre à jour ou réparer l'application", "Vérifier les compléments (Outlook, navigateur)"]
+    en: ["Update or repair the application", "Check add-ins (Outlook, browser)"]
+
+- id: stabilite.faible
+  si: "fiabilite.indice < 5"
+  gravite: moyenne
+  titre:
+    fr: "Indice de stabilité faible : {valeur}/10"
+    en: "Low stability index: {valeur}/10"
+  pistes:
+    fr: ["Voir les plantages d'applications et les échecs de mises à jour"]
+    en: ["See application crashes and update failures"]
+
+# --- Consommation ----------------------------------------------------------
+- id: memoire.engagee
+  si: "conso.memoire.engagement_pct > 90"
+  gravite: haute
+  titre:
+    fr: "Mémoire engagée à {valeur} % de la limite"
+    en: "Committed memory at {valeur}% of the limit"
+  pistes:
+    fr: ["Fermer les applications gourmandes listées", "Ajouter de la RAM ou agrandir le fichier d'échange"]
+    en: ["Close the heavy applications listed", "Add RAM or enlarge the page file"]
+
+- id: memoire.fuite
+  si: "conso.fuites.croissance_mo > 50"
+  gravite: moyenne
+  titre:
+    fr: "Fuite mémoire probable : {nom} (+{croissance_mo} Mo pendant l'échantillonnage)"
+    en: "Probable memory leak: {nom} (+{croissance_mo} MB during sampling)"
+  pistes:
+    fr: ["Mettre à jour l'application", "La redémarrer en attendant un correctif"]
+    en: ["Update the application", "Restart it until a fix is available"]
+
+- id: cpu.arriere_plan
+  si: "conso.echantillon.top_cpu.cpu_moyen > 25"
+  gravite: moyenne
+  titre:
+    fr: "{nom} consomme {cpu_moyen} % de CPU en moyenne (pic {cpu_pic} %)"
+    en: "{nom} uses {cpu_moyen}% CPU on average (peak {cpu_pic}%)"
+  pistes:
+    fr: ["Vérifier s'il s'agit d'une analyse antivirus, d'une indexation ou d'une mise à jour", "Sinon, mettre à jour ou désinstaller l'application"]
+    en: ["Check whether it is an antivirus scan, indexing or an update", "Otherwise update or remove the application"]
+
+# --- Énergie ---------------------------------------------------------------
+- id: batterie.usee
+  si: "energie.batteries.sante_pct < 60"
+  gravite: moyenne
+  titre:
+    fr: "Batterie usée : {sante_pct} % de la capacité d'origine ({cycles} cycles)"
+    en: "Worn battery: {sante_pct}% of design capacity ({cycles} cycles)"
+  pistes:
+    fr: ["Prévoir le remplacement de la batterie"]
+    en: ["Plan a battery replacement"]
