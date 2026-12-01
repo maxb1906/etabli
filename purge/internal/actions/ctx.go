@@ -35,6 +35,7 @@ type Options struct {
 	WERDays      int      // âge des rapports WER supprimés (30)
 	Exclude      []string // comptes ou dossiers de profil exclus
 	NoTrash      bool     // suppression directe des profils (Win32_UserProfile.Delete)
+	Cadastre     string   // sélection exportée par Cadastre (socle/cleanup) à importer
 }
 
 // Defaults complète les options.
@@ -103,7 +104,7 @@ type Family interface {
 
 // Families renvoie toutes les familles, dans l'ordre d'exécution.
 func Families() []Family {
-	return []Family{residuesFamily{}, profilesFamily{}, genericFamily{}, cachesFamily{}}
+	return []Family{residuesFamily{}, profilesFamily{}, genericFamily{}, cachesFamily{}, cadastreFamily{}}
 }
 
 func familyOf(kind string) Family {
@@ -117,6 +118,8 @@ func familyOf(kind string) Family {
 }
 
 var t = suite.T
+
+var t3 = suite.T3
 
 // record écrit une entrée de journal.
 func (c *Ctx) record(a safety.Action, target, status, detail string, undo *safety.UndoInfo, err error) {

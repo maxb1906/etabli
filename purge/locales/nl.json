@@ -43,5 +43,7 @@
   "col.date": "Datum",
   "col.status": "Status",
   "col.size": "Grootte",
-  "col.origin": "Oorspronkelijke locatie"
+  "col.origin": "Oorspronkelijke locatie",
+  "an.cadastre": "Een Cadastre-selectie importeren…",
+  "an.cadastre_hint": "Cadastre (auditsuite) verwijdert niets: het exporteert een opnieuw gecontroleerde selectie, die Purge simuleert en daarna met zijn beveiligingen uitvoert."
 }

@@ -90,7 +90,7 @@ Copier `dist\windows-amd64\` dans `C:\Etabli\` (ou sur une clé) : `etabli.exe` 
 - [ ] Réparation `SID.bak` → redémarrage → l'utilisateur retrouve son profil (plus de profil temporaire).
 - [ ] Cache Windows Update : `SoftwareDistribution.purge-…` créé, services relancés, une recherche WU
       fonctionne ; annulation possible.
-- [ ] Icônes : Explorateur relancé ; polices : code 5 (redémarrage requis).
+- [ ] Icônes : Explorateur relancé ; polices : code 8 (redémarrage requis, contrat v2).
 - [ ] DISM + SFC : durée affichée, résumé dans le journal.
 - [ ] Outil officiel (ex. `avastclear.exe` dans `outils\`) : lancé depuis l'action, redémarrage demandé.
 - [ ] Protection système désactivée : exécution refusée sans la case « continuer sans point de
@@ -98,6 +98,14 @@ Copier `dist\windows-amd64\` dans `C:\Etabli\` (ou sur une clé) : `etabli.exe` 
 - [ ] Poste recyclé : tous les profils de l'ancien utilisateur, archives `.baluchon`, Windows.old
       (taille affichée, irréversible).
 - [ ] Corbeille : restaurer, supprimer définitivement, `purge-expired` après 7 jours (avancer l'horloge).
+- [ ] **Sélection Cadastre** (réorganisation) : dans Cadastre, cocher `temp` 🟢 et un élément 🟠 → *Exporter pour
+      Purge* (case orange cochée) → dans Purge, *Importer une sélection Cadastre…* → seules les actions « Sélection
+      Cadastre » sont cochées → Exécuter → éléments dans la corbeille de Purge (ou supprimés en mode définitif) ;
+      modifier un fichier entre l'export et l'exécution : il est écarté (« modifié depuis l'analyse »).
+- [ ] Action officielle exportée par Cadastre (cache Windows Update) : arrêt des services, vidage, redémarrage,
+      point de restauration créé avant.
+- [ ] `suite run --profile simulation --params {"selection_cadastre": "…"}` : plan produit, rien modifié ;
+      `--profile application` sans `apply: true` : simulation seulement.
 
 ## 5. Baluchon
 

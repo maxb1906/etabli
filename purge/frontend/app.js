@@ -22,6 +22,19 @@
         tabs.show('plan');
       } catch (e) { E.err(e); } finally { btn.disabled = false; }
     }, 'primary');
+    const imp = E.button(t('an.cadastre'), async () => {
+      try {
+        const file = await E.common().ChooseFile(t('an.cadastre'), '', '*.json');
+        if (!file) return;
+        imp.disabled = true; prog.classList.remove('hidden'); prog.set(5, t('gui.running'));
+        const out = await E.common().DefaultOut();
+        planRun = await E.app().PlanCadastre(out, file);
+        if (!planRun.result) throw new Error(planRun.error);
+        selected = {};
+        for (const a of planRun.result.data.plan.actions) selected[a.id] = a.selected;
+        tabs.show('plan');
+      } catch (e) { E.err(e); } finally { imp.disabled = false; }
+    });
     E.on('progress', (pct, label) => prog.set(pct, label));
     return E.panel(t('tab.analyse'), el('p', { class: 'muted' }, t('an.intro')),
       el('h3', null, t('an.profile')),
@@ -30,7 +43,8 @@
       el('div', { class: 'kv', style: 'margin-top:10px' },
         el('div', { class: 'k' }, t('an.days')), el('input', { type: 'number', value: opts.days, oninput: (e) => (opts.days = Number(e.target.value) || 90) }),
         el('div', { class: 'k' }, t('an.exclude')), el('input', { type: 'text', value: opts.exclude, oninput: (e) => (opts.exclude = e.target.value) })),
-      el('div', { class: 'row', style: 'margin-top:12px' }, btn), prog);
+      el('div', { class: 'row', style: 'margin-top:12px' }, btn, imp),
+      el('p', { class: 'muted' }, t('an.cadastre_hint')), prog);
   }
 
   function totals(actions) {

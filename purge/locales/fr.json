@@ -43,5 +43,7 @@
   "col.date": "Date",
   "col.status": "Statut",
   "col.size": "Taille",
-  "col.origin": "Emplacement d'origine"
+  "col.origin": "Emplacement d'origine",
+  "an.cadastre": "Importer une sélection Cadastre…",
+  "an.cadastre_hint": "Cadastre (suite d'audit) ne supprime rien : il exporte une sélection revérifiée, que Purge simule puis exécute avec ses garde-fous."
 }

@@ -39,6 +39,7 @@ prévoir une exclusion ; la signature de code reste à mettre en place (question
 | Poste lent / instable | Loupe → simulation des actions Purge proposées → exécution confirmée → redémarrage → Loupe de contrôle → comparaison |
 | Réinstallation | Baluchon capture → réinstallation (hors outil) → Équerre → Baluchon restaure |
 | Remise d'un poste recyclé | Purge « poste recyclé » (simulation puis exécution confirmée) → Équerre → PV |
+| Nettoyage | Cadastre (analyse, sélection exportée) → Purge `plan --cadastre selection.json` → exécution confirmée |
 | Ticket récurrent | Loupe + Purge en simulation → fiche ticket |
 
 Une intervention vit dans un **dossier d'intervention** (par défaut `interventions\<date>_<scénario>`

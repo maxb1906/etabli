@@ -43,5 +43,7 @@
   "col.date": "Date",
   "col.status": "Status",
   "col.size": "Size",
-  "col.origin": "Original location"
+  "col.origin": "Original location",
+  "an.cadastre": "Import a Cadastre selection…",
+  "an.cadastre_hint": "Cadastre (audit suite) deletes nothing: it exports a checked selection, which Purge simulates then runs with its safeguards."
 }

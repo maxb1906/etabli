@@ -31,6 +31,11 @@ func (a *App) Plan(out, profile string, days int, exclude string) gui.RunResult 
 	return a.common.RunCommand(out, args...)
 }
 
+// PlanCadastre simule l'exécution d'une sélection exportée par Cadastre.
+func (a *App) PlanCadastre(out, file string) gui.RunResult {
+	return a.common.RunCommand(out, "plan", "--cadastre", file)
+}
+
 // runMaybeElevated exécute une commande dans le processus si l'outil est
 // administrateur, sinon dans un processus élevé (invite UAC au moment de
 // l'action, pas au lancement de l'outil).

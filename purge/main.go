@@ -34,6 +34,7 @@ var planFlags = []cli.FlagSpec{
 	{Name: "temp-days", Kind: "int", Desc: suite.T3("âge des fichiers temporaires supprimés (défaut 7)", "ouderdom van verwijderde tijdelijke bestanden (standaard 7)", "age of deleted temporary files (default 7)")},
 	{Name: "exclude", Kind: "string", Desc: suite.T3("comptes ou dossiers exclus, séparés par des virgules", "uitgesloten accounts of mappen, gescheiden door komma's", "excluded accounts or folders, comma-separated")},
 	{Name: "select", Kind: "string", Desc: suite.T3("actions à cocher (identifiants ou motifs, séparés par des virgules) au lieu du profil", "te selecteren acties (id's of patronen, gescheiden door komma's) in plaats van het profiel", "actions to select (ids or patterns, comma-separated) instead of the profile")},
+	{Name: "cadastre", Kind: "string", Desc: suite.T3("sélection exportée par Cadastre (cadastre select / « Exporter pour Purge ») à exécuter", "selectie geëxporteerd door Cadastre (cadastre select / \"Exporteren voor Purge\") om uit te voeren", "selection exported by Cadastre (cadastre select / \"Export for Purge\") to run")},
 	{Name: "no-trash", Kind: "bool", Desc: suite.T3("supprimer les profils sans passer par la corbeille (irréversible)", "profielen verwijderen zonder prullenbak (onomkeerbaar)", "delete profiles without the recycle bin (irreversible)")},
 }
 
@@ -94,7 +95,7 @@ func trash(s sys.System) *safety.Trash {
 
 func newCtx(c *cli.Context) (*actions.Ctx, error) {
 	s := newSys()
-	opts := actions.Options{Profile: c.Opts.Profile, InactiveDays: c.Opts.Int("days", 90), TempDays: c.Opts.Int("temp-days", 7), NoTrash: c.Opts.Bool("no-trash")}
+	opts := actions.Options{Profile: c.Opts.Profile, InactiveDays: c.Opts.Int("days", 90), TempDays: c.Opts.Int("temp-days", 7), NoTrash: c.Opts.Bool("no-trash"), Cadastre: c.Opts.String("cadastre")}
 	if ex := c.Opts.String("exclude"); ex != "" {
 		opts.Exclude = strings.Split(ex, ",")
 	}
@@ -139,8 +140,13 @@ func buildPlan(c *cli.Context, ctx *actions.Ctx) (*safety.Plan, error) {
 	c.Progress(10, "analyse")
 	p := actions.BuildPlan(ctx)
 	p.Host = c.Host.Name
-	if sel := c.Opts.String("select"); sel != "" {
+	switch sel := c.Opts.String("select"); {
+	case sel != "":
 		actions.Select(p, strings.Split(sel, ","))
+	case ctx.Opts.Cadastre != "":
+		// Sélection Cadastre : seules ses actions sont cochées (l'utilisateur
+		// a choisi ces éléments dans Cadastre ; le profil n'ajoute rien).
+		actions.Select(p, []string{"cadastre.*"})
 	}
 	return p, nil
 }
