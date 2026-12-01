@@ -8,10 +8,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/maxb1906/etabli/pkg/contract"
-	"github.com/maxb1906/etabli/pkg/safety"
-	"github.com/maxb1906/etabli/pkg/winutil"
 	"github.com/maxb1906/etabli/purge/internal/sys"
+	"github.com/maxb1906/socle/v2/cli"
+	safety "github.com/maxb1906/socle/v2/safety/filet"
+	"github.com/maxb1906/socle/v2/suite"
+	"github.com/maxb1906/socle/v2/winutil"
 )
 
 type cachesFamily struct{}
@@ -39,7 +40,7 @@ func (f cachesFamily) Plan(c *Ctx) []safety.Action {
 		if n == 0 {
 			continue
 		}
-		add(safety.Action{ID: tmp.kind, Kind: tmp.kind, Risk: contract.RiskLow, Admin: tmp.admin, Size: size,
+		add(safety.Action{ID: tmp.kind, Kind: tmp.kind, Risk: cli.RiskLow, Admin: tmp.admin, Size: size,
 			Title:  t(fmt.Sprintf("Fichiers temporaires de plus de %d jours (%d fichiers) : %s", c.Opts.TempDays, n, tmp.dir), fmt.Sprintf("Temporary files older than %d days (%d files): %s", c.Opts.TempDays, n, tmp.dir)),
 			Steps:  []safety.Step{{Kind: "delete", Target: tmp.dir, Detail: t("fichiers verrouillés ignorés", "locked files skipped")}},
 			Params: map[string]string{"dir": tmp.dir, "days": fmt.Sprint(c.Opts.TempDays)}}, all...)
@@ -58,7 +59,7 @@ func (f cachesFamily) Plan(c *Ctx) []safety.Action {
 		if n == 0 {
 			continue
 		}
-		add(safety.Action{ID: w.kind, Kind: w.kind, Risk: contract.RiskLow, Admin: w.admin, Size: size,
+		add(safety.Action{ID: w.kind, Kind: w.kind, Risk: cli.RiskLow, Admin: w.admin, Size: size,
 			Title:  t(fmt.Sprintf("Rapports d'erreurs Windows de plus de %d jours (%d fichiers)", c.Opts.WERDays, n), fmt.Sprintf("Windows error reports older than %d days (%d files)", c.Opts.WERDays, n)),
 			Steps:  []safety.Step{{Kind: "delete", Target: w.base + `\ReportArchive, ReportQueue`}},
 			Params: map[string]string{"base": w.base, "days": fmt.Sprint(c.Opts.WERDays)}}, all...)
@@ -66,7 +67,7 @@ func (f cachesFamily) Plan(c *Ctx) []safety.Action {
 	// Delivery Optimization.
 	doDir := c.win("ServiceProfiles", "NetworkService", "AppData", "Local", "Microsoft", "Windows", "DeliveryOptimization", "Cache")
 	if size, _ := safety.DirSize(doDir); size > 0 {
-		add(safety.Action{ID: "cache.do", Kind: "cache.do", Risk: contract.RiskLow, Admin: true, Size: size,
+		add(safety.Action{ID: "cache.do", Kind: "cache.do", Risk: cli.RiskLow, Admin: true, Size: size,
 			Title:  t("Cache de l'Optimisation de la distribution", "Delivery Optimization cache"),
 			Steps:  []safety.Step{{Kind: "service-stop", Target: "DoSvc"}, {Kind: "delete", Target: doDir}, {Kind: "service-start", Target: "DoSvc"}},
 			Params: map[string]string{"dir": doDir}}, all...)
@@ -78,13 +79,13 @@ func (f cachesFamily) Plan(c *Ctx) []safety.Action {
 			iconSize += st.Size()
 		}
 	}
-	add(safety.Action{ID: "cache.icons", Kind: "cache.icons", Risk: contract.RiskLow, Size: iconSize,
+	add(safety.Action{ID: "cache.icons", Kind: "cache.icons", Risk: cli.RiskLow, Size: iconSize,
 		Title:    t("Reconstruire le cache des icônes et des miniatures", "Rebuild the icon and thumbnail cache"),
 		Steps:    []safety.Step{{Kind: "process-stop", Target: "explorer.exe"}, {Kind: "delete", Target: `IconCache.db, iconcache_*.db, thumbcache_*.db`}, {Kind: "run", Target: "explorer.exe"}},
-		Warnings: []contract.Text{t("Le bureau et la barre des tâches disparaissent quelques secondes.", "Desktop and taskbar disappear for a few seconds.")}})
+		Warnings: []suite.Text{t("Le bureau et la barre des tâches disparaissent quelques secondes.", "Desktop and taskbar disappear for a few seconds.")}})
 	// Polices.
 	fontDir := c.win("ServiceProfiles", "LocalService", "AppData", "Local", "FontCache")
-	add(safety.Action{ID: "cache.fonts", Kind: "cache.fonts", Risk: contract.RiskLow, Admin: true, Reboot: true,
+	add(safety.Action{ID: "cache.fonts", Kind: "cache.fonts", Risk: cli.RiskLow, Admin: true, Reboot: true,
 		Title:  t("Reconstruire le cache des polices", "Rebuild the font cache"),
 		Steps:  []safety.Step{{Kind: "service-stop", Target: "FontCache, FontCache3.0.0.0"}, {Kind: "delete", Target: fontDir + `\*, FNTCACHE.DAT`}, {Kind: "service-start", Target: "FontCache"}},
 		Params: map[string]string{"dir": fontDir}})
@@ -92,7 +93,7 @@ func (f cachesFamily) Plan(c *Ctx) []safety.Action {
 	sd := c.win("SoftwareDistribution")
 	if exists(sd) {
 		size, _ := safety.DirSize(filepath.Join(sd, "Download"))
-		add(safety.Action{ID: "cache.wu", Kind: "cache.wu", Risk: contract.RiskMedium, Admin: true, Reversible: true, Size: size,
+		add(safety.Action{ID: "cache.wu", Kind: "cache.wu", Risk: cli.RiskMedium, Admin: true, Reversible: true, Size: size,
 			Title: t("Réinitialiser le cache Windows Update", "Reset the Windows Update cache"),
 			Steps: []safety.Step{
 				{Kind: "service-stop", Target: "wuauserv, bits, cryptsvc, msiserver"},
@@ -101,22 +102,22 @@ func (f cachesFamily) Plan(c *Ctx) []safety.Action {
 				{Kind: "service-start", Target: "wuauserv, bits, cryptsvc"},
 			}})
 	}
-	add(safety.Action{ID: "cache.store", Kind: "cache.store", Risk: contract.RiskLow,
+	add(safety.Action{ID: "cache.store", Kind: "cache.store", Risk: cli.RiskLow,
 		Title: t("Réinitialiser le cache du Microsoft Store (wsreset)", "Reset the Microsoft Store cache (wsreset)"),
 		Steps: []safety.Step{{Kind: "run", Target: "wsreset.exe -i"}}})
-	add(safety.Action{ID: "cache.store_register", Kind: "cache.store_register", Risk: contract.RiskLow,
+	add(safety.Action{ID: "cache.store_register", Kind: "cache.store_register", Risk: cli.RiskLow,
 		Title: t("Réenregistrer le paquet Microsoft Store pour l'utilisateur", "Re-register the Microsoft Store package for the user"),
 		Steps: []safety.Step{{Kind: "run", Target: "Add-AppxPackage -Register …\\Microsoft.WindowsStore*\\AppxManifest.xml"}}})
-	add(safety.Action{ID: "cache.integrity", Kind: "cache.integrity", Risk: contract.RiskMedium, Admin: true,
+	add(safety.Action{ID: "cache.integrity", Kind: "cache.integrity", Risk: cli.RiskMedium, Admin: true,
 		Title:    t("Réparer l'intégrité système (DISM /RestoreHealth puis sfc /scannow)", "Repair system integrity (DISM /RestoreHealth then sfc /scannow)"),
 		Steps:    []safety.Step{{Kind: "run", Target: "DISM /Online /Cleanup-Image /RestoreHealth"}, {Kind: "run", Target: "sfc /scannow"}},
-		Warnings: []contract.Text{t("Durée : 10 à 40 minutes ; DISM peut contacter Windows Update.", "Duration: 10 to 40 minutes; DISM may contact Windows Update.")}})
+		Warnings: []suite.Text{t("Durée : 10 à 40 minutes ; DISM peut contacter Windows Update.", "Duration: 10 to 40 minutes; DISM may contact Windows Update.")}})
 	if wo := filepath.Join(c.Paths.SystemDrive+string(filepath.Separator), "Windows.old"); exists(wo) {
 		size, _ := safety.DirSize(wo)
-		add(safety.Action{ID: "cache.windowsold", Kind: "cache.windowsold", Risk: contract.RiskHigh, Admin: true, Size: size,
+		add(safety.Action{ID: "cache.windowsold", Kind: "cache.windowsold", Risk: cli.RiskHigh, Admin: true, Size: size,
 			Title:    t(fmt.Sprintf("Supprimer Windows.old (%s)", safety.HumanSize(size)), fmt.Sprintf("Delete Windows.old (%s)", safety.HumanSize(size))),
 			Steps:    []safety.Step{{Kind: "run", Target: "cleanmgr /sagerun (Previous Installations)"}},
-			Warnings: []contract.Text{t("Irréversible : plus de retour à la version précédente de Windows.", "Irreversible: no more rollback to the previous Windows version.")}},
+			Warnings: []suite.Text{t("Irréversible : plus de retour à la version précédente de Windows.", "Irreversible: no more rollback to the previous Windows version.")}},
 			ProfileRecycle)
 	}
 	return out

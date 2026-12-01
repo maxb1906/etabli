@@ -16,11 +16,10 @@ import (
 
 	"github.com/go-ole/go-ole"
 	"github.com/go-ole/go-ole/oleutil"
+	"github.com/maxb1906/socle/v2/winutil"
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/svc"
 	"golang.org/x/sys/windows/svc/mgr"
-
-	"github.com/maxb1906/etabli/pkg/winutil"
 )
 
 // New renvoie l'accès système Windows.

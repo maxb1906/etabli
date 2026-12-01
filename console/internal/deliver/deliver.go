@@ -16,12 +16,13 @@ import (
 
 	"github.com/maxb1906/etabli/console/internal/scenario"
 	"github.com/maxb1906/etabli/console/internal/tools"
-	"github.com/maxb1906/etabli/pkg/contract"
-	"github.com/maxb1906/etabli/pkg/report"
+	"github.com/maxb1906/socle/v2/cli"
+	report "github.com/maxb1906/socle/v2/cli/page"
+	"github.com/maxb1906/socle/v2/suite"
 )
 
 func tr(lang, fr, en string) string {
-	if lang == "en" {
+	if lang == "en" || lang == "nl" { // néerlandais : repli sur l'anglais (contrat v2)
 		return en
 	}
 	return fr
@@ -29,7 +30,7 @@ func tr(lang, fr, en string) string {
 
 var statusLabel = map[string][2]string{scenario.Todo: {"À faire", "To do"}, scenario.Done: {"Fait", "Done"}, scenario.Failed: {"Échec", "Failed"}, scenario.Skipped: {"Ignoré", "Skipped"}}
 
-func result(iv *scenario.Intervention, s *scenario.Step) *contract.Result {
+func result(iv *scenario.Intervention, s *scenario.Step) *cli.Result {
 	if s == nil {
 		return nil
 	}
@@ -73,7 +74,7 @@ func Ticket(iv *scenario.Intervention, lang string) (*report.Document, string) {
 		symptom = l("(non renseigné)", "(not provided)")
 	}
 	doc.Sections = append(doc.Sections, report.Section{ID: "symptome", Title: l("Symptôme", "Symptom"), Blocks: []report.Block{{Pre: symptom}}})
-	var findings []contract.Finding
+	var findings []suite.Finding
 	for _, s := range []*scenario.Step{iv.FirstDone("loupe", "diagnose"), iv.LastDone("equerre", "check")} {
 		if r := result(iv, s); r != nil {
 			for i, f := range r.Findings {
@@ -107,15 +108,13 @@ func Ticket(iv *scenario.Intervention, lang string) (*report.Document, string) {
 		report.TableBlock([]string{l("Statut", "Status"), l("Étape", "Step"), l("Poste", "Computer"), l("Résultat", "Result")}, rows, cls...)}})
 	if r := result(iv, iv.LastDone("loupe", "compare")); r != nil {
 		var lines []string
-		for _, s := range r.Summary {
-			lines = append(lines, s.In(lang))
-		}
+		lines = append(lines, strings.Split(r.Summary.In(lang), "\n")...)
 		doc.Sections = append(doc.Sections, report.Section{ID: "avant-apres", Title: l("Avant / après", "Before / after"), Blocks: []report.Block{report.ListBlock(lines...)}})
 	}
 	return doc, ticketMarkdown(iv, lang, findings)
 }
 
-func ticketMarkdown(iv *scenario.Intervention, lang string, findings []contract.Finding) string {
+func ticketMarkdown(iv *scenario.Intervention, lang string, findings []suite.Finding) string {
 	l := func(fr, en string) string { return tr(lang, fr, en) }
 	var b strings.Builder
 	fmt.Fprintf(&b, "## %s — %s\n\n", l("Intervention", "Intervention"), iv.Title.In(lang))
@@ -164,16 +163,16 @@ type equerreData struct {
 		Version int    `json:"version"`
 		Client  string `json:"client"`
 	} `json:"profil"`
-	Verdict      string        `json:"verdict"`
-	VerdictTexte contract.Text `json:"verdict_texte"`
+	Verdict      string     `json:"verdict"`
+	VerdictTexte suite.Text `json:"verdict_texte"`
 	Controles    []struct {
-		Nom      string        `json:"nom"`
-		Famille  string        `json:"famille"`
-		Statut   string        `json:"statut"`
-		Gravite  string        `json:"gravite"`
-		Attendu  string        `json:"attendu"`
-		Constate string        `json:"constate"`
-		Correct  contract.Text `json:"correction"`
+		Nom      string     `json:"nom"`
+		Famille  string     `json:"famille"`
+		Statut   string     `json:"statut"`
+		Gravite  string     `json:"gravite"`
+		Attendu  string     `json:"attendu"`
+		Constate string     `json:"constate"`
+		Correct  suite.Text `json:"correction"`
 	} `json:"controles"`
 }
 
@@ -189,8 +188,8 @@ type baluchonData struct {
 	} `json:"archive"`
 	Stats map[string]int `json:"statistiques"`
 	Ops   []struct {
-		Status string        `json:"statut"`
-		Detail contract.Text `json:"detail"`
+		Status string     `json:"statut"`
+		Detail suite.Text `json:"detail"`
 	} `json:"operations"`
 }
 
@@ -203,7 +202,7 @@ func PV(iv *scenario.Intervention, lang string) *report.Document {
 	doc.Sections = append(doc.Sections, report.Section{ID: "intervention", Title: l("Intervention", "Intervention"), Blocks: []report.Block{header(iv, lang)}})
 	if r := result(iv, iv.LastDone("equerre", "check")); r != nil {
 		var d equerreData
-		json.Unmarshal(r.Data, &d)
+		json.Unmarshal(extraData(r), &d)
 		doc.Verdict = d.VerdictTexte.In(lang)
 		doc.Status = r.Status
 		var rows [][]string
@@ -225,7 +224,7 @@ func PV(iv *scenario.Intervention, lang string) *report.Document {
 	}
 	if r := result(iv, iv.LastDone("baluchon", "restore")); r != nil {
 		var d baluchonData
-		json.Unmarshal(r.Data, &d)
+		json.Unmarshal(extraData(r), &d)
 		var rows [][]string
 		for _, c := range d.Archive.Categories {
 			rows = append(rows, []string{c.ID, fmt.Sprint(c.Count), fmt.Sprintf("%.1f Mo", float64(c.Size)/(1<<20))})
@@ -265,12 +264,12 @@ type Files struct {
 
 // GlobalManifest est le manifeste global du dossier d'intervention.
 type GlobalManifest struct {
-	Format       string              `json:"format"`
-	Intervention string              `json:"intervention"`
-	Scenario     string              `json:"scenario"`
-	Created      time.Time           `json:"cree"`
-	Generated    time.Time           `json:"genere"`
-	Files        []contract.FileHash `json:"fichiers"`
+	Format       string         `json:"format"`
+	Intervention string         `json:"intervention"`
+	Scenario     string         `json:"scenario"`
+	Created      time.Time      `json:"cree"`
+	Generated    time.Time      `json:"genere"`
+	Files        []cli.FileHash `json:"fichiers"`
 }
 
 func writeDoc(p string, d *report.Document) error {
@@ -302,7 +301,7 @@ func Build(iv *scenario.Intervention, lang, version string) (Files, error) {
 	if err := writeDoc(f.Index, index(iv, lang, version)); err != nil {
 		return f, err
 	}
-	od := &contract.OutDir{Root: iv.Dir}
+	od := &cli.OutDir{Root: iv.Dir}
 	files, err := od.Hashes("manifest.json", "manifest.json.sha256", scenario.StateFile+".tmp")
 	if err != nil {
 		return f, err
@@ -311,7 +310,7 @@ func Build(iv *scenario.Intervention, lang, version string) (Files, error) {
 	if err := od.WriteJSON("manifest.json", m); err != nil {
 		return f, err
 	}
-	sum, _, err := contract.HashFile(f.Manifest)
+	sum, _, err := cli.HashFile(f.Manifest)
 	if err != nil {
 		return f, err
 	}
@@ -324,7 +323,7 @@ func Verify(dir string) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	sum, _, err := contract.HashFile(filepath.Join(dir, "manifest.json"))
+	sum, _, err := cli.HashFile(filepath.Join(dir, "manifest.json"))
 	if err != nil {
 		return nil, err
 	}
@@ -338,7 +337,7 @@ func Verify(dir string) ([]string, error) {
 	}
 	var bad []string
 	for _, f := range m.Files {
-		s, _, err := contract.HashFile(filepath.Join(dir, filepath.FromSlash(f.Path)))
+		s, _, err := cli.HashFile(filepath.Join(dir, filepath.FromSlash(f.Path)))
 		if err != nil || s != f.SHA256 {
 			bad = append(bad, f.Path)
 		}
@@ -355,7 +354,7 @@ func index(iv *scenario.Intervention, lang, version string) *report.Document {
 		st := statusLabel[s.Status]
 		link := ""
 		if s.Out != "" {
-			if _, err := os.Stat(iv.Path(s.Out, contract.ReportFile)); err == nil {
+			if _, err := os.Stat(iv.Path(s.Out, cli.ReportFile)); err == nil {
 				link = fmt.Sprintf(`<a href="%s/report.html">%s</a>`, html.EscapeString(filepath.ToSlash(s.Out)), html.EscapeString(s.Out))
 			}
 		}
@@ -369,4 +368,12 @@ func index(iv *scenario.Intervention, lang, version string) *report.Document {
 		{ID: "etapes", Title: l("Étapes et rapports des outils", "Steps and tool reports"), Blocks: []report.Block{{HTML: template.HTML(b.String())}}},
 	}
 	return doc
+}
+
+// extraData renvoie les données propres à l'outil (« extra.data » du
+// result.json v2).
+func extraData(r *cli.Result) json.RawMessage {
+	var ex cli.Extra
+	_ = json.Unmarshal(r.Extra, &ex)
+	return ex.Data
 }

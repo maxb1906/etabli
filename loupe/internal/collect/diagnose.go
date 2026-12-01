@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 
 	"github.com/maxb1906/etabli/loupe/internal/rules"
-	"github.com/maxb1906/etabli/pkg/contract"
+	"github.com/maxb1906/socle/v2/suite"
 )
 
 // Diagnose lance tous les collecteurs puis le moteur de conclusions.
@@ -32,7 +32,7 @@ func Diagnose(env *Env, rs []rules.Rule) (*Diagnosis, error) {
 	}
 	d.Conclusions = rules.Evaluate(rs, facts)
 	if d.Conclusions == nil {
-		d.Conclusions = []contract.Finding{}
+		d.Conclusions = []suite.Finding{}
 	}
 	d.Lacunes = dedupGaps(env.gaps)
 	env.progress(100, "done")
@@ -49,9 +49,9 @@ func Facts(d *Diagnosis) (map[string]any, error) {
 	return m, json.Unmarshal(b, &m)
 }
 
-func dedupGaps(gs []contract.Gap) []contract.Gap {
+func dedupGaps(gs []suite.Gap) []suite.Gap {
 	seen := map[string]bool{}
-	out := []contract.Gap{}
+	out := []suite.Gap{}
 	for _, g := range gs {
 		k := g.Reason + "|" + g.Impact.FR
 		if !seen[k] {

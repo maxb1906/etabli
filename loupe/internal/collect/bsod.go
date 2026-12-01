@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"github.com/maxb1906/etabli/loupe/internal/minidump"
-	"github.com/maxb1906/etabli/pkg/contract"
+	"github.com/maxb1906/socle/v2/suite"
 )
 
 // maxCdbDumps borne l'analyse approfondie aux vidages les plus récents.
@@ -21,7 +21,7 @@ const maxCdbDumps = 5
 func CollectBSOD(env *Env) BSOD {
 	b := BSOD{Plantages: []Crash{}, ArretsBrutaux: []Shutdown{}, Minidumps: []DumpInfo{}, Groupes: []Group{}, WHEA: WHEA{ParID: map[string]int{}}}
 	since30 := env.Now.AddDate(0, 0, -30)
-	sys := eventsSince(env, chSystem, nil, []int{1001, 41, 6008}, env.Since(), contract.T("Journal Système illisible", "System log unreadable"))
+	sys := eventsSince(env, chSystem, nil, []int{1001, 41, 6008}, env.Since(), suite.T3("Journal Système illisible", "Systeemlogboek onleesbaar", "System log unreadable"))
 	// 1001 d'abord : un 41 avec code d'arrêt au même moment est un doublon.
 	for _, e := range sys {
 		if e.ID == 1001 && strings.Contains(e.Provider, "WER-SystemErrorReporting") {
@@ -47,7 +47,7 @@ func CollectBSOD(env *Env) BSOD {
 			}
 		}
 	}
-	for _, e := range eventsSince(env, chSystem, []string{"Microsoft-Windows-WHEA-Logger"}, []int{17, 18, 19, 47}, env.Since(), contract.T("Événements WHEA illisibles", "WHEA events unreadable")) {
+	for _, e := range eventsSince(env, chSystem, []string{"Microsoft-Windows-WHEA-Logger"}, []int{17, 18, 19, 47}, env.Since(), suite.T3("Événements WHEA illisibles", "WHEA-gebeurtenissen onleesbaar", "WHEA events unreadable")) {
 		b.WHEA.Total++
 		b.WHEA.ParID[fmt.Sprint(e.ID)]++
 		if e.Time.After(b.WHEA.Derniere) {
@@ -117,7 +117,7 @@ func collectDumps(env *Env, b *BSOD) {
 		if !env.Admin {
 			reason = "not_admin"
 		}
-		env.Gap(reason, contract.T("Minidumps non lus ("+dir+") : droits administrateur requis.", "Minidumps not read ("+dir+"): administrator rights required."))
+		env.Gap(reason, suite.T("Minidumps non lus ("+dir+") : droits administrateur requis.", "Minidumps not read ("+dir+"): administrator rights required."))
 		return
 	}
 	b.MinidumpsLus = true

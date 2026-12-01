@@ -14,10 +14,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/maxb1906/etabli/pkg/contract"
-	"github.com/maxb1906/etabli/pkg/safety"
-	"github.com/maxb1906/etabli/pkg/winutil"
 	"github.com/maxb1906/etabli/purge/internal/sys"
+	safety "github.com/maxb1906/socle/v2/safety/filet"
+	"github.com/maxb1906/socle/v2/suite"
+	"github.com/maxb1906/socle/v2/winutil"
 )
 
 // Profils de sélection.
@@ -68,16 +68,16 @@ type Ctx struct {
 	Vendors []Vendor
 	Logf    func(format string, a ...any)
 
-	gaps []contract.Gap
+	gaps []suite.Gap
 }
 
 // Gap enregistre une lacune de détection.
-func (c *Ctx) Gap(reason string, impact contract.Text) {
-	c.gaps = append(c.gaps, contract.Gap{Reason: reason, Impact: impact})
+func (c *Ctx) Gap(reason string, impact suite.Text) {
+	c.gaps = append(c.gaps, suite.Gap{Reason: reason, Impact: impact})
 }
 
 // Gaps renvoie les lacunes enregistrées.
-func (c *Ctx) Gaps() []contract.Gap { return c.gaps }
+func (c *Ctx) Gaps() []suite.Gap { return c.gaps }
 
 func (c *Ctx) logf(format string, a ...any) {
 	if c.Logf != nil {
@@ -116,7 +116,7 @@ func familyOf(kind string) Family {
 	return nil
 }
 
-var t = contract.T
+var t = suite.T
 
 // record écrit une entrée de journal.
 func (c *Ctx) record(a safety.Action, target, status, detail string, undo *safety.UndoInfo, err error) {

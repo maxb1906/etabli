@@ -8,17 +8,17 @@ import (
 	"time"
 
 	"github.com/maxb1906/etabli/baluchon/internal/model"
-	"github.com/maxb1906/etabli/pkg/contract"
-	"github.com/maxb1906/etabli/pkg/winutil"
+	"github.com/maxb1906/socle/v2/suite"
+	"github.com/maxb1906/socle/v2/winutil"
 )
 
 // --- Fond d'écran -------------------------------------------------------------
 
 type wallpaper struct{}
 
-func (wallpaper) ID() string           { return "comfort.wallpaper" }
-func (wallpaper) Category() string     { return "confort" }
-func (wallpaper) Title() contract.Text { return t("Fond d'écran", "Wallpaper") }
+func (wallpaper) ID() string        { return "comfort.wallpaper" }
+func (wallpaper) Category() string  { return "confort" }
+func (wallpaper) Title() suite.Text { return t("Fond d'écran", "Wallpaper") }
 
 func wallpaperPath(u model.User) string { return u.Reg.String(`Control Panel\Desktop`, "WallPaper") }
 
@@ -71,16 +71,16 @@ func (x wallpaper) Restore(r *RCtx, op *Op, src io.Reader) error {
 
 type simpleDir struct {
 	id       string
-	title    contract.Text
+	title    suite.Text
 	def      bool
 	dirs     func(u model.User) []string
-	manual   contract.Text
+	manual   suite.Text
 	maskFile string
 }
 
-func (s simpleDir) ID() string           { return s.id }
-func (s simpleDir) Category() string     { return "confort" }
-func (s simpleDir) Title() contract.Text { return s.title }
+func (s simpleDir) ID() string        { return s.id }
+func (s simpleDir) Category() string  { return "confort" }
+func (s simpleDir) Title() suite.Text { return s.title }
 
 func (s simpleDir) Detect(c *Ctx) Detection {
 	d := Detection{ID: s.id, Category: "confort", Title: s.title, Default: s.def}

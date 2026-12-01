@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/maxb1906/etabli/pkg/contract"
+	"github.com/maxb1906/socle/v2/suite"
 )
 
 const mo = 1024 * 1024
@@ -20,7 +20,7 @@ func CollectProcs(env *Env) Procs {
 	}
 	snap, err := env.Sys.Processes()
 	if err != nil {
-		env.Gap(gapReason(err, env.Admin), contract.T("Processus non lus : "+err.Error(), "Processes not read: "+err.Error()))
+		env.Gap(gapReason(err, env.Admin), suite.T("Processus non lus : "+err.Error(), "Processes not read: "+err.Error()))
 		return p
 	}
 	for _, s := range snap {
@@ -31,7 +31,7 @@ func CollectProcs(env *Env) Procs {
 		p.Instantane = p.Instantane[:25]
 	}
 	if !env.Admin {
-		env.Gap("not_admin", contract.T("Processus des autres utilisateurs et services partiellement visibles (utilisateur standard).", "Other users' and services' processes partially visible (standard user)."))
+		env.Gap("not_admin", suite.T3("Processus des autres utilisateurs et services partiellement visibles (utilisateur standard).", "Processen van andere gebruikers en diensten gedeeltelijk zichtbaar (standaardgebruiker).", "Other users' and services' processes partially visible (standard user)."))
 	}
 	if env.SampleMinutes > 0 {
 		samples := [][]ProcSample{snap}

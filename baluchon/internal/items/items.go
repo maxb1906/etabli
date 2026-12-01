@@ -21,10 +21,10 @@ import (
 	"github.com/maxb1906/etabli/baluchon/internal/model"
 	"github.com/maxb1906/etabli/baluchon/internal/pathmap"
 	"github.com/maxb1906/etabli/baluchon/internal/sys"
-	"github.com/maxb1906/etabli/pkg/contract"
+	"github.com/maxb1906/socle/v2/suite"
 )
 
-var t = contract.T
+var t = suite.T
 
 // Options de capture et de restauration.
 type Options struct {
@@ -58,33 +58,33 @@ func (c *Ctx) logf(format string, a ...any) {
 
 // Detection décrit ce qu'une catégorie trouverait.
 type Detection struct {
-	ID        string          `json:"id"`
-	Category  string          `json:"categorie"`
-	Title     contract.Text   `json:"titre"`
-	Available bool            `json:"disponible"`
-	Default   bool            `json:"par_defaut"`
-	Count     int             `json:"elements"`
-	Size      int64           `json:"taille"`
-	Details   []string        `json:"details,omitempty"`
-	Notes     []contract.Text `json:"notes,omitempty"`
-	Running   []string        `json:"applis_ouvertes,omitempty"`
+	ID        string       `json:"id"`
+	Category  string       `json:"categorie"`
+	Title     suite.Text   `json:"titre"`
+	Available bool         `json:"disponible"`
+	Default   bool         `json:"par_defaut"`
+	Count     int          `json:"elements"`
+	Size      int64        `json:"taille"`
+	Details   []string     `json:"details,omitempty"`
+	Notes     []suite.Text `json:"notes,omitempty"`
+	Running   []string     `json:"applis_ouvertes,omitempty"`
 }
 
 // Captured est le bilan de capture d'une catégorie.
 type Captured struct {
-	ID      string          `json:"id"`
-	Count   int             `json:"elements"`
-	Size    int64           `json:"taille"`
-	Skipped []string        `json:"ignores,omitempty"`
-	Notes   []contract.Text `json:"notes,omitempty"`
-	Error   string          `json:"erreur,omitempty"`
+	ID      string       `json:"id"`
+	Count   int          `json:"elements"`
+	Size    int64        `json:"taille"`
+	Skipped []string     `json:"ignores,omitempty"`
+	Notes   []suite.Text `json:"notes,omitempty"`
+	Error   string       `json:"erreur,omitempty"`
 }
 
 // Item est une catégorie de capture et de restauration.
 type Item interface {
 	ID() string
 	Category() string
-	Title() contract.Text
+	Title() suite.Text
 	Detect(c *Ctx) Detection
 	Capture(c *Ctx, w *Writer) error
 	PlanRestore(r *RCtx) []*Op
@@ -167,7 +167,7 @@ func (w *Writer) File(rel, p string) error {
 func (w *Writer) Skip(s string) { w.res.Skipped = append(w.res.Skipped, s) }
 
 // Note ajoute une remarque au bilan.
-func (w *Writer) Note(n contract.Text) { w.res.Notes = append(w.res.Notes, n) }
+func (w *Writer) Note(n suite.Text) { w.res.Notes = append(w.res.Notes, n) }
 
 // RelName convertit un chemin relatif du disque en nom d'archive.
 func RelName(rel string) string { return path.Clean(filepath.ToSlash(rel)) }
@@ -184,7 +184,7 @@ type Op struct {
 	Policy   string            `json:"politique,omitempty"` // keep | overwrite | rename
 	Status   string            `json:"statut"`              // prevu | fait | ignore | echec | manuel
 	Error    string            `json:"erreur,omitempty"`
-	Detail   contract.Text     `json:"detail,omitzero"`
+	Detail   suite.Text        `json:"detail,omitzero"`
 	Params   map[string]string `json:"params,omitempty"`
 }
 
@@ -244,7 +244,7 @@ func (r *RCtx) FileOp(item string, f archive.FileEntry, target string) *Op {
 }
 
 // Manual crée une action manuelle restante.
-func Manual(item string, text contract.Text) *Op {
+func Manual(item string, text suite.Text) *Op {
 	return &Op{ID: item + ":manuel:" + text.FR, Item: item, Kind: "manual", Status: OpManual, Detail: text}
 }
 

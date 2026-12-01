@@ -7,21 +7,21 @@ import (
 	"context"
 	"time"
 
-	"github.com/maxb1906/etabli/pkg/contract"
-	"github.com/maxb1906/etabli/pkg/winutil"
+	"github.com/maxb1906/socle/v2/suite"
+	"github.com/maxb1906/socle/v2/winutil"
 )
 
 // Diagnosis est le résultat complet (data de result.json, schéma loupe/1).
 type Diagnosis struct {
-	PeriodeJours int                `json:"periode_jours"`
-	Boot         Boot               `json:"boot"`
-	Session      Logon              `json:"session"`
-	BSOD         BSOD               `json:"bsod"`
-	Fiabilite    Reliability        `json:"fiabilite"`
-	Conso        Procs              `json:"conso"`
-	Energie      Power              `json:"energie"`
-	Conclusions  []contract.Finding `json:"conclusions"`
-	Lacunes      []contract.Gap     `json:"lacunes"`
+	PeriodeJours int             `json:"periode_jours"`
+	Boot         Boot            `json:"boot"`
+	Session      Logon           `json:"session"`
+	BSOD         BSOD            `json:"bsod"`
+	Fiabilite    Reliability     `json:"fiabilite"`
+	Conso        Procs           `json:"conso"`
+	Energie      Power           `json:"energie"`
+	Conclusions  []suite.Finding `json:"conclusions"`
+	Lacunes      []suite.Gap     `json:"lacunes"`
 }
 
 // Boot regroupe les mesures de démarrage et d'arrêt.
@@ -376,12 +376,12 @@ type Env struct {
 	Debugger       string // chemin de cdb.exe/kd.exe s'il est présent
 	Progress       func(pct int, label string)
 
-	gaps []contract.Gap
+	gaps []suite.Gap
 }
 
 // Gap enregistre une lacune.
-func (e *Env) Gap(reason string, impact contract.Text) {
-	e.gaps = append(e.gaps, contract.Gap{Reason: reason, Impact: impact})
+func (e *Env) Gap(reason string, impact suite.Text) {
+	e.gaps = append(e.gaps, suite.Gap{Reason: reason, Impact: impact})
 }
 
 func (e *Env) progress(pct int, label string) {

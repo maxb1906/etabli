@@ -5,12 +5,12 @@ import (
 	"strings"
 
 	"github.com/maxb1906/etabli/baluchon/internal/items"
-	"github.com/maxb1906/etabli/pkg/report"
-	"github.com/maxb1906/etabli/pkg/safety"
+	report "github.com/maxb1906/socle/v2/cli/page"
+	safety "github.com/maxb1906/socle/v2/safety/filet"
 )
 
 func tr(lang, fr, en string) string {
-	if lang == "en" {
+	if lang == "en" || lang == "nl" { // néerlandais : repli sur l'anglais (contrat v2)
 		return en
 	}
 	return fr

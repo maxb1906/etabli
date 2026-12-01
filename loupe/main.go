@@ -9,9 +9,9 @@ import (
 	"os"
 
 	"github.com/maxb1906/etabli/loupe/internal/diag"
-	"github.com/maxb1906/etabli/pkg/cli"
-	"github.com/maxb1906/etabli/pkg/contract"
-	"github.com/maxb1906/etabli/pkg/i18n"
+	"github.com/maxb1906/socle/v2/cli"
+	i18n "github.com/maxb1906/socle/v2/i18n/named"
+	"github.com/maxb1906/socle/v2/suite"
 )
 
 var version = "dev"
@@ -21,22 +21,23 @@ var locales embed.FS
 
 func newTool() *cli.Tool {
 	t := &cli.Tool{
-		Name: "loupe", Title: contract.T("Loupe", "Loupe"), Version: version, Schema: "loupe/1", Writes: false,
-		Bundle: i18n.MustNew(i18n.Sub(locales, "locales")),
+		Name: "loupe", Title: suite.T3("Loupe", "Loupe", "Loupe"), Version: version, Schema: "loupe/1", Writes: false,
+		Suite:  suiteSpec,
+		Bundle: cli.NewBundle(i18n.Sub(locales, "locales")),
 	}
 	t.Commands = []*cli.Command{
 		{
-			Name: "diagnose", Output: true, Risk: contract.RiskNone, Admin: contract.AdminRecommended,
-			Desc: contract.T("Diagnostic complet : démarrage, session, écrans bleus, consommation, énergie", "Full diagnosis: boot, logon, blue screens, resource usage, power"),
-			Flags: []contract.FlagSpec{
-				{Name: "minutes", Kind: "int", Desc: contract.T("échantillonnage des processus (0 = désactivé, 1 ou 5)", "process sampling (0 = off, 1 or 5)")},
-				{Name: "days", Kind: "int", Desc: contract.T("période analysée en jours (30 ou 90, défaut 90)", "period in days (30 or 90, default 90)")},
+			Name: "diagnose", Output: true, Risk: cli.RiskNone, Admin: suite.AdminRecommended,
+			Desc: suite.T3("Diagnostic complet : démarrage, session, écrans bleus, consommation, énergie", "Volledige diagnose: opstarten, aanmelden, blauwe schermen, gebruik van middelen, energie", "Full diagnosis: boot, logon, blue screens, resource usage, power"),
+			Flags: []cli.FlagSpec{
+				{Name: "minutes", Kind: "int", Desc: suite.T3("échantillonnage des processus (0 = désactivé, 1 ou 5)", "bemonstering van processen (0 = uit, 1 of 5)", "process sampling (0 = off, 1 or 5)")},
+				{Name: "days", Kind: "int", Desc: suite.T3("période analysée en jours (30 ou 90, défaut 90)", "periode in dagen (30 of 90, standaard 90)", "period in days (30 or 90, default 90)")},
 			},
 			Run: runDiagnose,
 		},
 		{
-			Name: "compare", Output: true, Risk: contract.RiskNone, Admin: contract.AdminNo, Args: "<avant/result.json> <apres/result.json>",
-			Desc: contract.T("Compare deux diagnostics (avant / après intervention)", "Compare two diagnoses (before / after)"),
+			Name: "compare", Output: true, Risk: cli.RiskNone, Admin: suite.AdminNo, Args: "<avant/result.json> <apres/result.json>",
+			Desc: suite.T3("Compare deux diagnostics (avant / après intervention)", "Twee diagnoses vergelijken (voor / na)", "Compare two diagnoses (before / after)"),
 			Run:  runCompare,
 		},
 	}

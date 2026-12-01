@@ -8,11 +8,11 @@ import (
 	"strings"
 	"time"
 
+	"github.com/maxb1906/socle/v2/cli"
+	safety "github.com/maxb1906/socle/v2/safety/filet"
+	"github.com/maxb1906/socle/v2/suite"
+	"github.com/maxb1906/socle/v2/winutil"
 	"gopkg.in/yaml.v3"
-
-	"github.com/maxb1906/etabli/pkg/contract"
-	"github.com/maxb1906/etabli/pkg/safety"
-	"github.com/maxb1906/etabli/pkg/winutil"
 )
 
 //go:embed vendors.yaml
@@ -254,10 +254,10 @@ func list(s []string) string { return strings.Join(s, ", ") }
 func toolAction(c *Ctx, v Vendor, kernel []string) safety.Action {
 	toolPath := winutil.FindBeside(v.Outil.Fichiers...)
 	a := safety.Action{
-		ID: "residues.tool:" + v.ID, Kind: "residues.tool", Category: "residus", Risk: contract.RiskHigh, Admin: true, Reboot: true,
+		ID: "residues.tool:" + v.ID, Kind: "residues.tool", Category: "residus", Risk: cli.RiskHigh, Admin: true, Reboot: true,
 		Title:    t("Lancer l'outil officiel "+v.Outil.Nom+" ("+v.Nom+")", "Run the official tool "+v.Outil.Nom+" ("+v.Nom+")"),
 		Steps:    []safety.Step{{Kind: "run", Target: toolPath, Detail: t("traces noyau : "+list(kernel), "kernel traces: "+list(kernel))}},
-		Warnings: []contract.Text{t("Purge ne supprime jamais de pilote noyau à la main : seul l'outil de l'éditeur le fait proprement.", "Purge never removes kernel drivers by hand: only the vendor tool does it properly.")},
+		Warnings: []suite.Text{t("Purge ne supprime jamais de pilote noyau à la main : seul l'outil de l'éditeur le fait proprement.", "Purge never removes kernel drivers by hand: only the vendor tool does it properly.")},
 		Params:   map[string]string{"vendor": v.ID, "tool": toolPath, "args": strings.Join(v.Outil.Args, "\x1f")},
 	}
 	if toolPath == "" {
@@ -304,7 +304,7 @@ func cleanAction(c *Ctx, v Vendor, tr traces) (safety.Action, bool) {
 	}
 	params["keys"] = strings.Join(keys, "|")
 	a := safety.Action{
-		ID: "residues.clean:" + v.ID, Kind: "residues.clean", Category: "residus", Risk: contract.RiskMedium, Admin: true, Size: size,
+		ID: "residues.clean:" + v.ID, Kind: "residues.clean", Category: "residus", Risk: cli.RiskMedium, Admin: true, Size: size,
 		Reversible: len(tr.scGhosts) == 0,
 		Title:      t("Nettoyer les restes non noyau de "+v.Nom, "Clean "+v.Nom+" non-kernel leftovers"),
 		Steps:      steps, Params: params, Reboot: len(tr.services) > 0,
@@ -333,21 +333,21 @@ func (r residuesFamily) officeActions(c *Ctx, v Vendor, tr traces) []safety.Acti
 		}
 		a := toolAction(c, v, []string{why})
 		a.Steps[0].Detail = t(why+" : "+list(tr.installed), whyEN+": "+list(tr.installed))
-		a.Warnings = []contract.Text{t("Désinstalle toutes les versions d'Office ; réinstaller ensuite la version voulue.", "Removes all Office versions; reinstall the wanted version afterwards.")}
+		a.Warnings = []suite.Text{t("Désinstalle toutes les versions d'Office ; réinstaller ensuite la version voulue.", "Removes all Office versions; reinstall the wanted version afterwards.")}
 		out = append(out, a)
 	}
 	licDir := filepath.Join(c.Paths.UserLocalApp, "Microsoft", "Office", "16.0", "Licensing")
 	idKey := `Software\Microsoft\Office\16.0\Common\Identity`
 	if exists(licDir) || c.Reg.Exists(winutil.HKCU, idKey) || ospp(c) != "" {
 		out = append(out, safety.Action{
-			ID: "residues.office_licenses", Kind: "residues.office_licenses", Category: "residus", Risk: contract.RiskMedium, Reversible: false,
+			ID: "residues.office_licenses", Kind: "residues.office_licenses", Category: "residus", Risk: cli.RiskMedium, Reversible: false,
 			Title: t("Nettoyer les licences Office résiduelles et les caches d'identité", "Clean leftover Office licences and identity caches"),
 			Steps: []safety.Step{
 				{Kind: "run", Target: "cscript ospp.vbs /unpkey:<clé>", Detail: t("pour chaque clé listée par /dstatus (irréversible)", "for each key listed by /dstatus (irreversible)")},
 				{Kind: "move", Target: licDir},
 				{Kind: "reg-delete", Target: `HKCU\` + idKey},
 			},
-			Warnings: []contract.Text{t("L'utilisateur devra se reconnecter à Microsoft 365.", "The user will have to sign in to Microsoft 365 again.")},
+			Warnings: []suite.Text{t("L'utilisateur devra se reconnecter à Microsoft 365.", "The user will have to sign in to Microsoft 365 again.")},
 			Params:   map[string]string{"licdir": licDir, "idkey": idKey},
 		})
 	}

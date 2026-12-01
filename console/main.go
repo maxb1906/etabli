@@ -16,10 +16,10 @@ import (
 	"github.com/maxb1906/etabli/console/internal/deliver"
 	"github.com/maxb1906/etabli/console/internal/scenario"
 	"github.com/maxb1906/etabli/console/internal/tools"
-	"github.com/maxb1906/etabli/pkg/cli"
-	"github.com/maxb1906/etabli/pkg/contract"
-	"github.com/maxb1906/etabli/pkg/i18n"
-	"github.com/maxb1906/etabli/pkg/winutil"
+	"github.com/maxb1906/socle/v2/cli"
+	i18n "github.com/maxb1906/socle/v2/i18n/named"
+	"github.com/maxb1906/socle/v2/suite"
+	"github.com/maxb1906/socle/v2/winutil"
 )
 
 var version = "dev"
@@ -45,30 +45,30 @@ func toolsDir() string {
 
 func newTool() *cli.Tool {
 	t := &cli.Tool{
-		Name: "etabli", Title: contract.T("Établi", "Établi"), Version: version, Schema: "etabli/1", Writes: true,
-		Bundle: i18n.MustNew(i18n.Sub(locales, "locales")),
+		Name: "etabli", Title: suite.T3("Établi", "Établi", "Établi"), Version: version, Schema: "etabli/1", Writes: true,
+		Bundle: cli.NewBundle(i18n.Sub(locales, "locales")),
 	}
-	str := func(name, fr, en string) contract.FlagSpec {
-		return contract.FlagSpec{Name: name, Kind: "string", Desc: contract.T(fr, en)}
+	str := func(name, fr, en string) cli.FlagSpec {
+		return cli.FlagSpec{Name: name, Kind: "string", Desc: suite.T(fr, en)}
 	}
 	t.Commands = []*cli.Command{
-		{Name: "tools", Risk: contract.RiskNone, Admin: contract.AdminNo, Desc: contract.T("Outils détectés et leur contrat", "Detected tools and their contract"), Run: runTools},
-		{Name: "scenarios", Risk: contract.RiskNone, Admin: contract.AdminNo, Desc: contract.T("Scénarios disponibles", "Available scenarios"), Run: runScenarios},
-		{Name: "new", Risk: contract.RiskNone, Admin: contract.AdminNo, Args: "<scenario> <dossier>",
-			Desc: contract.T("Ouvre une intervention dans un dossier (clé USB, partage)", "Opens an intervention in a folder (USB key, share)"),
-			Flags: []contract.FlagSpec{str("technicien", "technicien", "technician"), str("utilisateur", "utilisateur", "user"), str("ticket", "n° de ticket", "ticket #"),
+		{Name: "tools", Risk: cli.RiskNone, Admin: suite.AdminNo, Desc: suite.T3("Outils détectés et leur contrat", "Gedetecteerde hulpmiddelen en hun contract", "Detected tools and their contract"), Run: runTools},
+		{Name: "scenarios", Risk: cli.RiskNone, Admin: suite.AdminNo, Desc: suite.T3("Scénarios disponibles", "Beschikbare scenario's", "Available scenarios"), Run: runScenarios},
+		{Name: "new", Risk: cli.RiskNone, Admin: suite.AdminNo, Args: "<scenario> <dossier>",
+			Desc: suite.T3("Ouvre une intervention dans un dossier (clé USB, partage)", "Opent een interventie in een map (USB-stick, share)", "Opens an intervention in a folder (USB key, share)"),
+			Flags: []cli.FlagSpec{str("technicien", "technicien", "technician"), str("utilisateur", "utilisateur", "user"), str("ticket", "n° de ticket", "ticket #"),
 				str("symptome", "symptôme décrit par l'utilisateur", "symptom described by the user")},
 			Run: runNew},
-		{Name: "status", Risk: contract.RiskNone, Admin: contract.AdminNo, Args: "<dossier>", Desc: contract.T("État d'une intervention", "Intervention status"), Run: runStatus},
-		{Name: "step", Writes: true, Risk: contract.RiskHigh, Admin: contract.AdminRecommended, Args: "<dossier> <étape|next>",
-			Desc: contract.T("Exécute une étape (les étapes qui modifient le poste exigent --apply)", "Runs a step (steps that change the computer require --apply)"),
-			Flags: []contract.FlagSpec{str("archive", "archive Baluchon à restaurer", "Baluchon archive to restore"),
+		{Name: "status", Risk: cli.RiskNone, Admin: suite.AdminNo, Args: "<dossier>", Desc: suite.T3("État d'une intervention", "Status van de interventie", "Intervention status"), Run: runStatus},
+		{Name: "step", Writes: true, Risk: cli.RiskHigh, Admin: suite.AdminRecommended, Args: "<dossier> <étape|next>",
+			Desc: suite.T3("Exécute une étape (les étapes qui modifient le poste exigent --apply)", "Voert een stap uit (stappen die de pc wijzigen vereisen --apply)", "Runs a step (steps that change the computer require --apply)"),
+			Flags: []cli.FlagSpec{str("archive", "archive Baluchon à restaurer", "Baluchon archive to restore"),
 				str("passphrase-file", "fichier de la phrase de passe Baluchon", "Baluchon passphrase file"),
-				{Name: "no-restore-point", Kind: "bool", Desc: contract.T("Purge : continuer sans point de restauration", "Purge: continue without restore point")}},
+				{Name: "no-restore-point", Kind: "bool", Desc: suite.T3("Purge : continuer sans point de restauration", "Purge: doorgaan zonder herstelpunt", "Purge: continue without restore point")}},
 			Run: runStep},
-		{Name: "deliver", Output: true, Risk: contract.RiskNone, Admin: contract.AdminNo, Args: "<dossier>",
-			Desc: contract.T("Produit fiche ticket, PV de remise, index et manifeste global SHA-256", "Produces ticket sheet, handover report, index and global SHA-256 manifest"), Run: runDeliver},
-		{Name: "verify", Risk: contract.RiskNone, Admin: contract.AdminNo, Args: "<dossier>", Desc: contract.T("Vérifie le manifeste global d'un dossier", "Verifies the global manifest of a folder"), Run: runVerify},
+		{Name: "deliver", Output: true, Risk: cli.RiskNone, Admin: suite.AdminNo, Args: "<dossier>",
+			Desc: suite.T3("Produit fiche ticket, PV de remise, index et manifeste global SHA-256", "Maakt ticketfiche, overdrachtsrapport, index en globaal SHA-256-manifest", "Produces ticket sheet, handover report, index and global SHA-256 manifest"), Run: runDeliver},
+		{Name: "verify", Risk: cli.RiskNone, Admin: suite.AdminNo, Args: "<dossier>", Desc: suite.T3("Vérifie le manifeste global d'un dossier", "Controleert het globale manifest van een map", "Verifies the global manifest of a folder"), Run: runVerify},
 	}
 	t.GUI = func(lang string) int { return runGUI(t, lang) }
 	return t
@@ -77,12 +77,12 @@ func newTool() *cli.Tool {
 func runTools(c *cli.Context) (*cli.Outcome, error) {
 	list := tools.Discover(c, toolsDir())
 	var b strings.Builder
-	st := contract.StatusOK
+	st := suite.StatusOK
 	for _, x := range list {
 		state := "OK " + x.Info.Version
 		if !x.Present || !x.Compatible {
 			state = x.Error
-			st = contract.StatusWarn
+			st = suite.StatusWarn
 		}
 		fmt.Fprintf(&b, "%-10s %s\n", x.Name, state)
 	}
@@ -163,10 +163,10 @@ func runStep(c *cli.Context) (*cli.Outcome, error) {
 	}
 	err = iv.Run(c, id, tools.Discover(c, toolsDir()), runner, in)
 	if errors.Is(err, scenario.ErrNeedConfirm) {
-		return &cli.Outcome{Status: contract.StatusOK, Text: "Simulation : l'étape " + id + " modifie le poste ; relancer avec --apply après lecture du plan.\n", Data: iv}, nil
+		return &cli.Outcome{Status: suite.StatusOK, Text: "Simulation : l'étape " + id + " modifie le poste ; relancer avec --apply après lecture du plan.\n", Data: iv}, nil
 	}
 	if err != nil {
-		return &cli.Outcome{Status: contract.StatusFail, Text: statusText(iv, c.Lang), Data: iv}, err
+		return &cli.Outcome{Status: suite.StatusFail, Text: statusText(iv, c.Lang), Data: iv}, err
 	}
 	return &cli.Outcome{Text: statusText(iv, c.Lang), Data: iv}, nil
 }
@@ -184,15 +184,15 @@ func runDeliver(c *cli.Context) (*cli.Outcome, error) {
 		return nil, err
 	}
 	ticket, md := deliver.Ticket(iv, c.Lang)
-	st := contract.StatusOK
+	st := suite.StatusOK
 	for _, s := range iv.Steps {
 		if s.Status == scenario.Failed {
-			st = contract.StatusFail
+			st = suite.StatusFail
 		} else if s.Status == scenario.Todo {
-			st = contract.Worst(st, contract.StatusWarn)
+			st = cli.Worst(st, suite.StatusWarn)
 		}
 	}
-	sum := []contract.Text{contract.T("Livrables écrits dans "+iv.Dir, "Deliverables written to "+iv.Dir)}
+	sum := []suite.Text{suite.T("Livrables écrits dans "+iv.Dir, "Deliverables written to "+iv.Dir)}
 	return &cli.Outcome{Status: st, Summary: sum, Data: files, Report: ticket, Markdown: md}, nil
 }
 
@@ -205,7 +205,7 @@ func runVerify(c *cli.Context) (*cli.Outcome, error) {
 		return nil, err
 	}
 	if len(bad) > 0 {
-		return &cli.Outcome{Status: contract.StatusFail, Text: "Fichiers modifiés ou absents :\n  " + strings.Join(bad, "\n  ") + "\n", Data: bad}, nil
+		return &cli.Outcome{Status: suite.StatusFail, Text: "Fichiers modifiés ou absents :\n  " + strings.Join(bad, "\n  ") + "\n", Data: bad}, nil
 	}
 	return &cli.Outcome{Text: "Dossier intègre (manifeste global vérifié).\n", Data: []string{}}, nil
 }

@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 
 	"github.com/maxb1906/etabli/baluchon/internal/model"
-	"github.com/maxb1906/etabli/pkg/winutil"
+	"github.com/maxb1906/socle/v2/winutil"
 )
 
 // New renvoie, hors Windows, un accès réduit : l'utilisateur courant pointe

@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/maxb1906/etabli/pkg/contract"
+	"github.com/maxb1906/socle/v2/suite"
 )
 
 // Kinds d'étape.
@@ -22,26 +22,26 @@ const (
 
 // Def décrit une étape type.
 type Def struct {
-	ID      string        `json:"id"`
-	Kind    string        `json:"type"`
-	Tool    string        `json:"outil,omitempty"`
-	Action  string        `json:"action,omitempty"` // capture, restore, check, diagnose, compare, plan, apply, proposals
-	Machine string        `json:"poste"`            // ancien | nouveau | poste
-	Title   contract.Text `json:"titre"`
+	ID      string     `json:"id"`
+	Kind    string     `json:"type"`
+	Tool    string     `json:"outil,omitempty"`
+	Action  string     `json:"action,omitempty"` // capture, restore, check, diagnose, compare, plan, apply, proposals
+	Machine string     `json:"poste"`            // ancien | nouveau | poste
+	Title   suite.Text `json:"titre"`
 	// Inputs nécessaires : passphrase, profile, confirm, archive.
 	Inputs []string `json:"saisies,omitempty"`
 }
 
 // Scenario est un enchaînement d'étapes.
 type Scenario struct {
-	ID           string        `json:"id"`
-	Title        contract.Text `json:"titre"`
-	Desc         contract.Text `json:"description"`
-	Steps        []Def         `json:"etapes"`
-	Deliverables []string      `json:"livrables"` // ticket, pv
+	ID           string     `json:"id"`
+	Title        suite.Text `json:"titre"`
+	Desc         suite.Text `json:"description"`
+	Steps        []Def      `json:"etapes"`
+	Deliverables []string   `json:"livrables"` // ticket, pv
 }
 
-var t = contract.T
+var t = suite.T
 
 // All renvoie les cinq scénarios du cadrage.
 func All() []Scenario {
@@ -109,31 +109,31 @@ const (
 // Step est l'état d'une étape.
 type Step struct {
 	Def
-	Status   string          `json:"statut"`
-	Out      string          `json:"sortie,omitempty"` // relatif au dossier
-	Host     string          `json:"poste_execution,omitempty"`
-	ExitCode int             `json:"code"`
-	Started  time.Time       `json:"debut,omitzero"`
-	Ended    time.Time       `json:"fin,omitzero"`
-	Summary  []contract.Text `json:"resume,omitempty"`
-	Error    string          `json:"erreur,omitempty"`
+	Status   string       `json:"statut"`
+	Out      string       `json:"sortie,omitempty"` // relatif au dossier
+	Host     string       `json:"poste_execution,omitempty"`
+	ExitCode int          `json:"code"`
+	Started  time.Time    `json:"debut,omitzero"`
+	Ended    time.Time    `json:"fin,omitzero"`
+	Summary  []suite.Text `json:"resume,omitempty"`
+	Error    string       `json:"erreur,omitempty"`
 }
 
 // Intervention est l'état sauvegardé dans le dossier d'intervention.
 type Intervention struct {
-	Format     string        `json:"format"`
-	ID         string        `json:"id"`
-	Scenario   string        `json:"scenario"`
-	Title      contract.Text `json:"titre"`
-	Created    time.Time     `json:"cree"`
-	Technician string        `json:"technicien"`
-	User       string        `json:"utilisateur"`
-	Ticket     string        `json:"ticket"`
-	Symptom    string        `json:"symptome"`
-	Profile    string        `json:"profil_equerre"`
-	Steps      []Step        `json:"etapes"`
-	Notes      []string      `json:"notes,omitempty"`
-	Dir        string        `json:"dossier"`
+	Format     string     `json:"format"`
+	ID         string     `json:"id"`
+	Scenario   string     `json:"scenario"`
+	Title      suite.Text `json:"titre"`
+	Created    time.Time  `json:"cree"`
+	Technician string     `json:"technicien"`
+	User       string     `json:"utilisateur"`
+	Ticket     string     `json:"ticket"`
+	Symptom    string     `json:"symptome"`
+	Profile    string     `json:"profil_equerre"`
+	Steps      []Step     `json:"etapes"`
+	Notes      []string   `json:"notes,omitempty"`
+	Dir        string     `json:"dossier"`
 }
 
 // StateFile est le nom du fichier d'état.

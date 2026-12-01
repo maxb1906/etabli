@@ -6,7 +6,7 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/maxb1906/etabli/pkg/winutil"
+	"github.com/maxb1906/socle/v2/winutil"
 )
 
 // NewSystem renvoie, hors Windows, un accès qui signale chaque mesure comme

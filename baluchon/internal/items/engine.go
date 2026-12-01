@@ -14,7 +14,7 @@ import (
 	"github.com/maxb1906/etabli/baluchon/internal/archive"
 	"github.com/maxb1906/etabli/baluchon/internal/model"
 	"github.com/maxb1906/etabli/baluchon/internal/pathmap"
-	"github.com/maxb1906/etabli/pkg/contract"
+	"github.com/maxb1906/socle/v2/suite"
 )
 
 const sourceEntry = "items/meta/source.json"
@@ -50,7 +50,7 @@ type CaptureResult struct {
 	Summary archive.Summary `json:"resume"`
 	Items   []Captured      `json:"elements"`
 	Shadow  bool            `json:"cliche_vss"`
-	Notes   []contract.Text `json:"notes"`
+	Notes   []suite.Text    `json:"notes"`
 }
 
 // ArchiveName construit « POSTE_utilisateur_2026-11-30.baluchon ».
@@ -84,7 +84,7 @@ func Capture(c *Ctx, dest string, ids []string, ao archive.Options, osName strin
 			res.Shadow = true
 			defer release()
 		} else {
-			res.Notes = append(res.Notes, contract.T("Cliché VSS impossible ("+err.Error()+") : les fichiers verrouillés seront ignorés.", "VSS snapshot impossible ("+err.Error()+"): locked files will be skipped."))
+			res.Notes = append(res.Notes, suite.T("Cliché VSS impossible ("+err.Error()+") : les fichiers verrouillés seront ignorés.", "VSS snapshot impossible ("+err.Error()+"): locked files will be skipped."))
 		}
 	}
 	w, err := archive.Create(p, archive.Summary{Tool: "baluchon", Host: c.Host, User: c.User.Name, SID: c.User.SID, Profile: c.User.Profile, OS: osName, Created: now}, ao)

@@ -10,7 +10,7 @@ import (
 
 	"github.com/maxb1906/etabli/baluchon/internal/archive"
 	"github.com/maxb1906/etabli/baluchon/internal/sys"
-	"github.com/maxb1906/etabli/pkg/winutil"
+	"github.com/maxb1906/socle/v2/winutil"
 )
 
 func TestIntegrationCaptureRestoreExtraFolder(t *testing.T) {

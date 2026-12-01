@@ -10,7 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/maxb1906/etabli/pkg/contract"
+	"github.com/maxb1906/socle/v2/cli"
+	"github.com/maxb1906/socle/v2/suite"
 )
 
 func run(t *testing.T, args ...string) (int, string) {
@@ -21,11 +22,11 @@ func run(t *testing.T, args ...string) (int, string) {
 }
 
 func TestContract(t *testing.T) {
-	if p := newTool().Bundle.CheckComplete(); len(p) > 0 {
+	if p := newTool().Bundle.Problems(); len(p) > 0 {
 		t.Fatal(p)
 	}
 	code, out := run(t, "--contract")
-	var info contract.Info
+	var info cli.Info
 	if code != 0 || json.Unmarshal([]byte(out), &info) != nil || !info.Writes {
 		t.Fatal(out)
 	}
@@ -87,10 +88,10 @@ func TestPlanApplyDryRun(t *testing.T) {
 	if code, _ := run(t, "trash", "list"); code != 0 {
 		t.Fatal(code)
 	}
-	if code, _ := run(t, "undo", "inexistant", "--out", filepath.Join(root, "u")); code != contract.ExitError {
+	if code, _ := run(t, "undo", "inexistant", "--out", filepath.Join(root, "u")); code != suite.ExitError {
 		t.Fatal("undo inexistant")
 	}
-	if code, _ := run(t, "plan", "--profile", "nimporte", "--out", filepath.Join(root, "x")); code != contract.ExitError {
+	if code, _ := run(t, "plan", "--profile", "nimporte", "--out", filepath.Join(root, "x")); code != suite.ExitError {
 		t.Fatal("profil inconnu")
 	}
 }

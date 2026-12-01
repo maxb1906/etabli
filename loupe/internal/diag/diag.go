@@ -14,10 +14,10 @@ import (
 
 	"github.com/maxb1906/etabli/loupe/internal/collect"
 	"github.com/maxb1906/etabli/loupe/internal/rules"
-	"github.com/maxb1906/etabli/pkg/cli"
-	"github.com/maxb1906/etabli/pkg/contract"
-	"github.com/maxb1906/etabli/pkg/report"
-	"github.com/maxb1906/etabli/pkg/winutil"
+	"github.com/maxb1906/socle/v2/cli"
+	report "github.com/maxb1906/socle/v2/cli/page"
+	"github.com/maxb1906/socle/v2/suite"
+	"github.com/maxb1906/socle/v2/winutil"
 )
 
 // Options d'un diagnostic.
@@ -39,14 +39,14 @@ func Run(ctx context.Context, o Options) (*collect.Diagnosis, error) {
 }
 
 // Status déduit le statut : critique → échec, haute/moyenne → avertissement.
-func Status(d *collect.Diagnosis) contract.Status {
-	st := contract.StatusOK
+func Status(d *collect.Diagnosis) suite.Status {
+	st := suite.StatusOK
 	for _, c := range d.Conclusions {
 		switch c.Severity {
-		case contract.SevCritical:
-			return contract.StatusFail
-		case contract.SevHigh, contract.SevMedium:
-			st = contract.StatusWarn
+		case suite.SevCritical:
+			return suite.StatusFail
+		case suite.SevHigh, suite.SevMedium:
+			st = suite.StatusWarn
 		}
 	}
 	return st
@@ -55,16 +55,12 @@ func Status(d *collect.Diagnosis) contract.Status {
 func sec(ms int64) string { return fmt.Sprintf("%.1f s", float64(ms)/1000) }
 
 // Summary construit 3 à 5 lignes « résumé ticket ».
-func Summary(d *collect.Diagnosis) []contract.Text {
-	var out []contract.Text
+func Summary(d *collect.Diagnosis) []suite.Text {
+	var out []suite.Text
 	if d.Boot.Dernier != nil && d.Boot.Dernier.TotalMs > 0 {
-		out = append(out, contract.T(
-			fmt.Sprintf("Dernier démarrage : %s (moyenne %s sur %d jours)", sec(d.Boot.Dernier.TotalMs), sec(d.Boot.MoyenneMs), d.PeriodeJours),
-			fmt.Sprintf("Last boot: %s (average %s over %d days)", sec(d.Boot.Dernier.TotalMs), sec(d.Boot.MoyenneMs), d.PeriodeJours)))
+		out = append(out, suite.T3(fmt.Sprintf("Dernier démarrage : %s (moyenne %s sur %d jours)", sec(d.Boot.Dernier.TotalMs), sec(d.Boot.MoyenneMs), d.PeriodeJours), fmt.Sprintf("Laatste opstart: %s (gemiddeld %s over %d dagen)", sec(d.Boot.Dernier.TotalMs), sec(d.Boot.MoyenneMs), d.PeriodeJours), fmt.Sprintf("Last boot: %s (average %s over %d days)", sec(d.Boot.Dernier.TotalMs), sec(d.Boot.MoyenneMs), d.PeriodeJours)))
 	}
-	out = append(out, contract.T(
-		fmt.Sprintf("%d écran(s) bleu(s) et %d arrêt(s) brutal(aux) en 30 jours", d.BSOD.Total30j, d.BSOD.Brutaux30j),
-		fmt.Sprintf("%d blue screen(s) and %d unexpected shutdown(s) in 30 days", d.BSOD.Total30j, d.BSOD.Brutaux30j)))
+	out = append(out, suite.T3(fmt.Sprintf("%d écran(s) bleu(s) et %d arrêt(s) brutal(aux) en 30 jours", d.BSOD.Total30j, d.BSOD.Brutaux30j), fmt.Sprintf("%d blauw(e) scherm(en) en %d onverwachte uitschakeling(en) in 30 dagen", d.BSOD.Total30j, d.BSOD.Brutaux30j), fmt.Sprintf("%d blue screen(s) and %d unexpected shutdown(s) in 30 days", d.BSOD.Total30j, d.BSOD.Brutaux30j)))
 	for i, c := range d.Conclusions {
 		if i >= 3 {
 			break
@@ -72,7 +68,7 @@ func Summary(d *collect.Diagnosis) []contract.Text {
 		out = append(out, c.Title)
 	}
 	if len(d.Conclusions) == 0 {
-		out = append(out, contract.T("Aucune conclusion notable : le poste ne présente pas d'anomalie mesurable.", "No notable conclusion: no measurable anomaly on this computer."))
+		out = append(out, suite.T3("Aucune conclusion notable : le poste ne présente pas d'anomalie mesurable.", "Geen opvallende conclusie: geen meetbare afwijking op deze pc.", "No notable conclusion: no measurable anomaly on this computer."))
 	}
 	return out
 }
@@ -360,21 +356,17 @@ func powerSection(t tr, d *collect.Diagnosis) report.Section {
 }
 
 // LoadResult relit le diagnostic d'un result.json de Loupe.
-func LoadResult(path string) (*collect.Diagnosis, *contract.Result, error) {
-	b, err := os.ReadFile(path)
+func LoadResult(path string) (*collect.Diagnosis, *cli.Result, error) {
+	res, ex, err := cli.ReadResult(path)
 	if err != nil {
-		return nil, nil, err
-	}
-	var res contract.Result
-	if err := json.Unmarshal(b, &res); err != nil {
 		return nil, nil, err
 	}
 	if res.Tool != "loupe" {
 		return nil, nil, fmt.Errorf("%s n'est pas un résultat de Loupe (%s)", path, res.Tool)
 	}
 	var d collect.Diagnosis
-	if err := json.Unmarshal(res.Data, &d); err != nil {
+	if err := json.Unmarshal(ex.Data, &d); err != nil {
 		return nil, nil, err
 	}
-	return &d, &res, nil
+	return &d, res, nil
 }

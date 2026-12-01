@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/maxb1906/etabli/pkg/contract"
-	"github.com/maxb1906/etabli/pkg/winutil"
+	"github.com/maxb1906/socle/v2/suite"
+	"github.com/maxb1906/socle/v2/winutil"
 )
 
 // Journaux et fournisseurs utilisés.
@@ -34,7 +34,7 @@ func CollectBoot(env *Env) Boot {
 	b := Boot{Source: "aucune", Historique: []BootRun{}, Degradations: []Degradation{}, Arrets: []BootRun{}, ArretsLents: []Degradation{}}
 	evs, err := env.Events.Query(winutil.EventQuery{Channel: chDiagPerf, IDs: []int{100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 200, 201, 202, 203}, Since: env.Since(), Max: 2000})
 	if err != nil {
-		env.Gap(gapReason(err, env.Admin), contract.T("Journal Diagnostics-Performance illisible : "+err.Error(), "Diagnostics-Performance log unreadable: "+err.Error()))
+		env.Gap(gapReason(err, env.Admin), suite.T("Journal Diagnostics-Performance illisible : "+err.Error(), "Diagnostics-Performance log unreadable: "+err.Error()))
 	}
 	deg := map[string]*Degradation{}
 	shut := map[string]*Degradation{}
@@ -56,8 +56,7 @@ func CollectBoot(env *Env) Boot {
 		b.Historique = fallbackBoots(env)
 		if len(b.Historique) > 0 {
 			b.Source = "kernel-general"
-			env.Gap("unavailable", contract.T("Journal Diagnostics-Performance vide ou désactivé : durées de démarrage non mesurées, dates estimées par les événements 12/13 et 6005/6006.",
-				"Diagnostics-Performance log empty or disabled: boot durations not measured, dates estimated from events 12/13 and 6005/6006."))
+			env.Gap("unavailable", suite.T3("Journal Diagnostics-Performance vide ou désactivé : durées de démarrage non mesurées, dates estimées par les événements 12/13 et 6005/6006.", "Logboek Diagnostics-Performance leeg of uitgeschakeld: opstartduur niet gemeten, data geschat op basis van gebeurtenissen 12/13 en 6005/6006.", "Diagnostics-Performance log empty or disabled: boot durations not measured, dates estimated from events 12/13 and 6005/6006."))
 		}
 	}
 	sort.Slice(b.Historique, func(i, j int) bool { return b.Historique[i].Date.Before(b.Historique[j].Date) })
@@ -171,10 +170,10 @@ func isAccessDenied(err error) bool {
 }
 
 // eventsSince est un raccourci de requête (erreurs → lacune).
-func eventsSince(env *Env, ch string, providers []string, ids []int, since time.Time, label contract.Text) []winutil.Event {
+func eventsSince(env *Env, ch string, providers []string, ids []int, since time.Time, label suite.Text) []winutil.Event {
 	evs, err := env.Events.Query(winutil.EventQuery{Channel: ch, Providers: providers, IDs: ids, Since: since, Max: 2000})
 	if err != nil {
-		env.Gap(gapReason(err, env.Admin), contract.T(label.FR+" : "+err.Error(), label.EN+": "+err.Error()))
+		env.Gap(gapReason(err, env.Admin), suite.T(label.FR+" : "+err.Error(), label.EN+": "+err.Error()))
 	}
 	return evs
 }

@@ -4,7 +4,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/maxb1906/etabli/pkg/contract"
+	"github.com/maxb1906/socle/v2/suite"
 )
 
 // CollectReliability lit le moniteur de fiabilité (Win32_ReliabilityRecords).
@@ -12,7 +12,7 @@ func CollectReliability(env *Env) Reliability {
 	r := Reliability{Applis: []AppCrash{}, Echecs: []RelEvent{}}
 	recs, err := env.Sys.Reliability(env.Since())
 	if err != nil {
-		env.Gap(gapReason(err, env.Admin), contract.T("Moniteur de fiabilité indisponible : "+err.Error(), "Reliability monitor unavailable: "+err.Error()))
+		env.Gap(gapReason(err, env.Admin), suite.T("Moniteur de fiabilité indisponible : "+err.Error(), "Reliability monitor unavailable: "+err.Error()))
 		return r
 	}
 	r.Disponible = true

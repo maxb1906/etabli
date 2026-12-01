@@ -12,8 +12,8 @@ import (
 	"strings"
 
 	"github.com/maxb1906/etabli/equerre/internal/engine"
-	"github.com/maxb1906/etabli/pkg/contract"
-	"github.com/maxb1906/etabli/pkg/winutil"
+	"github.com/maxb1906/socle/v2/suite"
+	"github.com/maxb1906/socle/v2/winutil"
 )
 
 type (
@@ -25,17 +25,17 @@ type (
 	C = engine.Ctx
 )
 
-var t = contract.T
+var t = suite.T
 
 func ok(exp, act string) R { return R{Outcome: engine.OK, Expected: exp, Actual: act} }
 
-func ko(exp, act string, rem contract.Text) R {
+func ko(exp, act string, rem suite.Text) R {
 	return R{Outcome: engine.KO, Expected: exp, Actual: act, Remediation: rem}
 }
 
-func na(ev contract.Text) R { return R{Outcome: engine.NotApplicable, Evidence: ev} }
+func na(ev suite.Text) R { return R{Outcome: engine.NotApplicable, Evidence: ev} }
 
-func undet(ev contract.Text) R { return R{Outcome: engine.Undetermined, Evidence: ev} }
+func undet(ev suite.Text) R { return R{Outcome: engine.Undetermined, Evidence: ev} }
 
 // fail transforme une erreur de lecture : droits insuffisants ou hors
 // Windows → indéterminé (jamais un faux vert), autre → erreur.
@@ -50,7 +50,7 @@ func fail(err error, what string) R {
 	return R{Outcome: engine.Errored, Evidence: t(what+" : "+err.Error(), what+": "+err.Error())}
 }
 
-func with(r R, ev contract.Text) R { r.Evidence = ev; return r }
+func with(r R, ev suite.Text) R { r.Evidence = ev; return r }
 
 func missing(name string) R {
 	return R{Outcome: engine.Errored, Evidence: t("paramètre « "+name+" » manquant dans le profil", "parameter \""+name+"\" missing in profile")}
@@ -116,11 +116,11 @@ func list(s []string) string {
 	return strings.Join(s, ", ")
 }
 
-func def(id, family string, title contract.Text, params []engine.ParamDef, run func(*C, P) R) engine.Def {
+func def(id, family string, title suite.Text, params []engine.ParamDef, run func(*C, P) R) engine.Def {
 	return engine.Def{ID: id, Family: family, Title: title, Params: params, Run: run}
 }
 
-func param(name, kind string, desc contract.Text, required bool, choices ...string) engine.ParamDef {
+func param(name, kind string, desc suite.Text, required bool, choices ...string) engine.ParamDef {
 	return engine.ParamDef{Name: name, Kind: kind, Desc: desc, Required: required, Choices: choices}
 }
 

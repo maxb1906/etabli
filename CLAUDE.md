@@ -1,7 +1,7 @@
 # CLAUDE.md — Suite Établi
 
 Projet : suite Windows « Poste Utilisateur, Dépannage Support & Migration ».
-Console **Établi** + 4 outils : **Baluchon**, **Loupe**, **Équerre**, **Purge**.
+Suite d'**intervention** : console **Établi** + **Baluchon**, **Équerre**, **Purge** (et **Scellé**, dépôt autonome). Loupe est passé dans la suite Casse (dépôt `loupe`).
 Le cadrage fait foi : `docs/cadrage/` (une `Structure projet.md` pour la suite et une par outil). Lis-les en entier avant de coder.
 
 ## Environnement
@@ -13,9 +13,9 @@ Le cadrage fait foi : `docs/cadrage/` (une `Structure projet.md` pour la suite e
   - la validation réelle se fait dans GitHub Actions sur `windows-latest` (workflow à écrire) et sur VM Windows par Maxime (checklist `docs/RECETTE.md`).
 
 ## Décisions figées (ne pas remettre en cause)
-- Monorepo Go, module `github.com/maxb1906/etabli`, GPL-3.0, interface FR/EN (FR par défaut).
+- Monorepo Go, module `github.com/maxb1906/etabli`, GPL-3.0, interface FR/NL/EN (FR par défaut) ; code commun dans le socle v2.
 - Chaque outil = **un exe portable autonome** (GUI Wails + CLI dans le même binaire : sans argument → GUI, avec une commande → CLI).
-- Console Établi séparée de Géomètre, mais **contrat identique** : `--contract`, `--json`, `--out`, `--profile`, `--dry-run|--apply`, `--lang`, `--quiet` ; codes de sortie 0 à 5 ; sortie `manifest.json` / `result.json` / `report.html` / `journal.jsonl` / `artefacts/`.
+- **Contrat suite v2** commun aux trois suites (`github.com/maxb1906/socle/v2`, voir `socle/CONTRACT.md`) : `suite info --json` / `suite run` pour les consoles ; CLI `--contract`, `--json`, `--out`, `--profile`, `--dry-run|--apply`, `--lang fr|nl|en`, `--quiet` ; codes de sortie 0 à 8 ; sortie `result.json` v2 / `report.html` / `ticket.md` / `artefacts/`.
 - Loupe et Équerre : **lecture seule stricte**.
 - Baluchon (restauration) et Purge : **simulation par défaut → confirmation → filet** (point de restauration, export `.reg`, corbeille, journal, undo). Jamais d'écriture sans `--apply` ou une confirmation dans la GUI.
 - Catalogue complet v1 tel que décrit dans le cadrage.

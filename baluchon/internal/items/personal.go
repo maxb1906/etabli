@@ -14,8 +14,8 @@ import (
 	"time"
 
 	"github.com/maxb1906/etabli/baluchon/internal/model"
-	"github.com/maxb1906/etabli/pkg/contract"
-	"github.com/maxb1906/etabli/pkg/winutil"
+	"github.com/maxb1906/socle/v2/suite"
+	"github.com/maxb1906/socle/v2/winutil"
 )
 
 // --- Signatures Outlook -----------------------------------------------------
@@ -30,9 +30,9 @@ type outlookData struct {
 	NewOutlook bool   `json:"nouvel_outlook"`
 }
 
-func (outlook) ID() string           { return "outlook" }
-func (outlook) Category() string     { return "outlook" }
-func (outlook) Title() contract.Text { return t("Signatures Outlook", "Outlook signatures") }
+func (outlook) ID() string        { return "outlook" }
+func (outlook) Category() string  { return "outlook" }
+func (outlook) Title() suite.Text { return t("Signatures Outlook", "Outlook signatures") }
 
 func sigDir(u model.User) string { return filepath.Join(u.AppData, "Microsoft", "Signatures") }
 
@@ -101,9 +101,9 @@ func (x outlook) Restore(r *RCtx, op *Op, src io.Reader) error {
 
 type wifi struct{}
 
-func (wifi) ID() string           { return "wifi" }
-func (wifi) Category() string     { return "reseau" }
-func (wifi) Title() contract.Text { return t("Profils Wi-Fi", "Wi-Fi profiles") }
+func (wifi) ID() string        { return "wifi" }
+func (wifi) Category() string  { return "reseau" }
+func (wifi) Title() suite.Text { return t("Profils Wi-Fi", "Wi-Fi profiles") }
 
 func (x wifi) Detect(c *Ctx) Detection {
 	d := Detection{ID: x.ID(), Category: x.Category(), Title: x.Title(), Default: true}
@@ -185,9 +185,9 @@ type drive struct {
 	User   string `json:"compte,omitempty"`
 }
 
-func (netdrives) ID() string           { return "netdrives" }
-func (netdrives) Category() string     { return "reseau" }
-func (netdrives) Title() contract.Text { return t("Lecteurs réseau", "Network drives") }
+func (netdrives) ID() string        { return "netdrives" }
+func (netdrives) Category() string  { return "reseau" }
+func (netdrives) Title() suite.Text { return t("Lecteurs réseau", "Network drives") }
 
 func readDrives(u model.User) []drive {
 	letters, _ := u.Reg.Subkeys("Network")
@@ -276,9 +276,9 @@ type printerData struct {
 	Local       []string `json:"locales"`
 }
 
-func (printers) ID() string           { return "printers" }
-func (printers) Category() string     { return "reseau" }
-func (printers) Title() contract.Text { return t("Imprimantes", "Printers") }
+func (printers) ID() string        { return "printers" }
+func (printers) Category() string  { return "reseau" }
+func (printers) Title() suite.Text { return t("Imprimantes", "Printers") }
 
 func readPrinters(c *Ctx) printerData {
 	var d printerData
@@ -355,9 +355,9 @@ func (x printers) Restore(r *RCtx, op *Op, _ io.Reader) error {
 
 type ssh struct{}
 
-func (ssh) ID() string           { return "ssh" }
-func (ssh) Category() string     { return "ssh" }
-func (ssh) Title() contract.Text { return t("Clés SSH", "SSH keys") }
+func (ssh) ID() string        { return "ssh" }
+func (ssh) Category() string  { return "ssh" }
+func (ssh) Title() suite.Text { return t("Clés SSH", "SSH keys") }
 
 func sshDir(u model.User) string { return filepath.Join(u.Profile, ".ssh") }
 

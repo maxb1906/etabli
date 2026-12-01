@@ -12,9 +12,9 @@ import (
 	"github.com/maxb1906/etabli/console/internal/deliver"
 	"github.com/maxb1906/etabli/console/internal/scenario"
 	"github.com/maxb1906/etabli/console/internal/tools"
-	"github.com/maxb1906/etabli/pkg/cli"
-	"github.com/maxb1906/etabli/pkg/gui"
-	"github.com/maxb1906/etabli/pkg/winutil"
+	"github.com/maxb1906/socle/v2/cli"
+	"github.com/maxb1906/socle/v2/cli/gui"
+	"github.com/maxb1906/socle/v2/winutil"
 )
 
 //go:embed all:frontend

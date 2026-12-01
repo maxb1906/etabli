@@ -16,10 +16,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pierrec/lz4/v4"
-
 	"github.com/maxb1906/etabli/baluchon/internal/model"
-	"github.com/maxb1906/etabli/pkg/contract"
+	"github.com/maxb1906/socle/v2/suite"
+	"github.com/pierrec/lz4/v4"
 )
 
 // browser décrit un navigateur Chromium.
@@ -72,7 +71,7 @@ type chromium struct{}
 
 func (chromium) ID() string       { return "browsers" }
 func (chromium) Category() string { return "favoris" }
-func (chromium) Title() contract.Text {
+func (chromium) Title() suite.Text {
 	return t("Favoris Edge / Chrome / Brave", "Edge / Chrome / Brave bookmarks")
 }
 
@@ -375,9 +374,9 @@ func ChromiumHTML(data []byte) (string, error) {
 
 type firefox struct{}
 
-func (firefox) ID() string           { return "firefox" }
-func (firefox) Category() string     { return "favoris" }
-func (firefox) Title() contract.Text { return t("Favoris Firefox", "Firefox bookmarks") }
+func (firefox) ID() string        { return "firefox" }
+func (firefox) Category() string  { return "favoris" }
+func (firefox) Title() suite.Text { return t("Favoris Firefox", "Firefox bookmarks") }
 
 type ffProfile struct {
 	Profile string `json:"profil"`

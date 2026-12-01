@@ -4,20 +4,20 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/maxb1906/etabli/pkg/contract"
-	"github.com/maxb1906/etabli/pkg/report"
-	"github.com/maxb1906/etabli/pkg/safety"
 	"github.com/maxb1906/etabli/purge/internal/actions"
+	"github.com/maxb1906/socle/v2/cli"
+	report "github.com/maxb1906/socle/v2/cli/page"
+	safety "github.com/maxb1906/socle/v2/safety/filet"
 )
 
 func tr(lang, fr, en string) string {
-	if lang == "en" {
+	if lang == "en" || lang == "nl" { // néerlandais : repli sur l'anglais (contrat v2)
 		return en
 	}
 	return fr
 }
 
-var riskClass = map[contract.Risk]string{contract.RiskLow: "info", contract.RiskMedium: "warn", contract.RiskHigh: "fail"}
+var riskClass = map[cli.Risk]string{cli.RiskLow: "info", cli.RiskMedium: "warn", cli.RiskHigh: "fail"}
 
 // planReport construit le rapport de simulation et, après exécution, le
 // rapport avant/après.
@@ -117,4 +117,4 @@ func planReport(lang string, p *safety.Plan, rep *actions.Report) *report.Docume
 	return doc
 }
 
-var riskLabel = map[contract.Risk][2]string{contract.RiskNone: {"aucun", "none"}, contract.RiskLow: {"faible", "low"}, contract.RiskMedium: {"moyen", "medium"}, contract.RiskHigh: {"élevé", "high"}}
+var riskLabel = map[cli.Risk][2]string{cli.RiskNone: {"aucun", "none"}, cli.RiskLow: {"faible", "low"}, cli.RiskMedium: {"moyen", "medium"}, cli.RiskHigh: {"élevé", "high"}}

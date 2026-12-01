@@ -10,7 +10,8 @@ import (
 	"time"
 
 	"github.com/maxb1906/etabli/console/internal/tools"
-	"github.com/maxb1906/etabli/pkg/contract"
+	"github.com/maxb1906/socle/v2/cli"
+	"github.com/maxb1906/socle/v2/suite"
 )
 
 // Inputs sont les saisies de l'interface pour une étape.
@@ -40,7 +41,7 @@ func purgeSelect(link string) string {
 }
 
 // Proposals renvoie les sélections Purge issues des conclusions Loupe.
-func Proposals(res *contract.Result) []string {
+func Proposals(res *cli.Result) []string {
 	seen := map[string]bool{}
 	var out []string
 	for _, f := range res.Findings {
@@ -119,7 +120,7 @@ func (iv *Intervention) args(st *Step, in Inputs) (args, env []string, elevated 
 		if a == nil || b == nil || a == b {
 			return nil, nil, false, errors.New("deux diagnostics Loupe sont nécessaires")
 		}
-		return []string{"compare", iv.Path(a.Out, contract.ResultFile), iv.Path(b.Out, contract.ResultFile)}, nil, false, nil
+		return []string{"compare", iv.Path(a.Out, cli.ResultFile), iv.Path(b.Out, cli.ResultFile)}, nil, false, nil
 	case "purge.proposals":
 		l := iv.LastDone("loupe", "diagnose")
 		if l == nil {
@@ -192,8 +193,8 @@ func (iv *Intervention) Run(ctx context.Context, id string, list []tools.Tool, r
 	st.Ended, st.ExitCode = time.Now(), code
 	res, err := tools.ReadResult(iv.Path(rel))
 	switch {
-	case err == nil && code != contract.ExitError && code != contract.ExitCancelled:
-		st.Status, st.Summary = Done, res.Summary
+	case err == nil && code != suite.ExitError && code != suite.ExitInterrupted:
+		st.Status, st.Summary = Done, []suite.Text{res.Summary}
 	default:
 		st.Status = Failed
 		msg := fmt.Sprintf("code %d", code)

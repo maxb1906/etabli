@@ -8,7 +8,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/maxb1906/etabli/pkg/contract"
+	"github.com/maxb1906/socle/v2/cli"
+	"github.com/maxb1906/socle/v2/suite"
 )
 
 // Le binaire de test se fait passer pour un outil quand ETABLI_FAKE_TOOL est
@@ -16,7 +17,7 @@ import (
 func TestMain(m *testing.M) {
 	if name := os.Getenv("ETABLI_FAKE_TOOL"); name != "" {
 		if len(os.Args) > 1 && os.Args[1] == "--contract" {
-			json.NewEncoder(os.Stdout).Encode(contract.Info{Contract: contract.Version, Tool: name, Version: "9.9"})
+			json.NewEncoder(os.Stdout).Encode(cli.Info{Contract: cli.Version, Tool: name, Version: "9.9"})
 			os.Exit(0)
 		}
 		var out string
@@ -26,9 +27,9 @@ func TestMain(m *testing.M) {
 			}
 		}
 		os.MkdirAll(out, 0o700)
-		res := contract.Result{Tool: name, Status: contract.StatusWarn, ExitCode: 1, Summary: []contract.Text{contract.T("secret="+os.Getenv("BALUCHON_PASSPHRASE"), "x")}}
+		res := cli.Result{Tool: name, Status: suite.StatusWarn, Summary: suite.T3("secret="+os.Getenv("BALUCHON_PASSPHRASE"), "x", "x")}
 		b, _ := json.Marshal(res)
-		os.WriteFile(filepath.Join(out, contract.ResultFile), b, 0o600)
+		os.WriteFile(filepath.Join(out, cli.ResultFile), b, 0o600)
 		os.Exit(1)
 	}
 	os.Exit(m.Run())
@@ -69,7 +70,7 @@ func TestDiscoverAndRun(t *testing.T) {
 		t.Fatal(code, err)
 	}
 	res, err := ReadResult(out)
-	if err != nil || res.Summary[0].FR != "secret=abc" {
+	if err != nil || res.Summary.FR != "secret=abc" {
 		t.Fatal(res, err)
 	}
 }

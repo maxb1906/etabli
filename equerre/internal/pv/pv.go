@@ -8,9 +8,9 @@ import (
 
 	"github.com/maxb1906/etabli/equerre/internal/engine"
 	"github.com/maxb1906/etabli/equerre/profiles"
-	"github.com/maxb1906/etabli/pkg/cli"
-	"github.com/maxb1906/etabli/pkg/contract"
-	"github.com/maxb1906/etabli/pkg/report"
+	"github.com/maxb1906/socle/v2/cli"
+	report "github.com/maxb1906/socle/v2/cli/page"
+	"github.com/maxb1906/socle/v2/suite"
 )
 
 // Handover contient les informations de remise.
@@ -34,7 +34,7 @@ type ProfileInfo struct {
 type Data struct {
 	Profil       ProfileInfo          `json:"profil"`
 	Verdict      string               `json:"verdict"`
-	VerdictTexte contract.Text        `json:"verdict_texte"`
+	VerdictTexte suite.Text           `json:"verdict_texte"`
 	Controles    []engine.CheckResult `json:"controles"`
 	Remise       Handover             `json:"remise"`
 	Relance      bool                 `json:"relance"`
@@ -54,29 +54,28 @@ func NewData(p *profiles.Profile, rs []engine.CheckResult, h Handover, rerun boo
 	return d
 }
 
-func severity(r engine.CheckResult) contract.Severity {
+func severity(r engine.CheckResult) suite.Severity {
 	switch r.Statut {
 	case engine.Fail:
-		return contract.SevHigh
+		return suite.SevHigh
 	case engine.Warn, engine.Error:
-		return contract.SevMedium
+		return suite.SevMedium
 	}
-	return contract.SevInfo
+	return suite.SevInfo
 }
 
 // Findings convertit les écarts en constats du contrat.
-func Findings(d *Data) []contract.Finding {
-	var out []contract.Finding
+func Findings(d *Data) []suite.Finding {
+	var out []suite.Finding
 	for _, r := range d.Controles {
 		if r.Statut == engine.Pass || r.Statut == engine.Skip {
 			continue
 		}
-		title := contract.T(fmt.Sprintf("%s — attendu : %s, constaté : %s", r.Nom, r.Attendu, r.Constate),
-			fmt.Sprintf("%s — expected: %s, found: %s", nameEN(r), r.Attendu, r.Constate))
+		title := suite.T3(fmt.Sprintf("%s — attendu : %s, constaté : %s", r.Nom, r.Attendu, r.Constate), fmt.Sprintf("%s — verwacht: %s, vastgesteld: %s", nameEN(r), r.Attendu, r.Constate), fmt.Sprintf("%s — expected: %s, found: %s", nameEN(r), r.Attendu, r.Constate))
 		if r.Attendu == "" && r.Constate == "" {
-			title = contract.T(r.Nom+" — "+r.Preuve.FR, nameEN(r)+" — "+r.Preuve.EN)
+			title = suite.T(r.Nom+" — "+r.Preuve.FR, nameEN(r)+" — "+r.Preuve.EN)
 		}
-		out = append(out, contract.Finding{ID: "equerre." + r.Cle, Severity: severity(r), Title: title, Hint: r.Correction,
+		out = append(out, suite.Finding{ID: "equerre." + r.Cle, Severity: severity(r), Title: title, Hint: r.Correction,
 			Params: map[string]string{"statut": r.Statut, "gravite": r.Gravite}})
 	}
 	return out
@@ -93,17 +92,16 @@ func nameEN(r engine.CheckResult) string {
 func Outcome(d *Data, lang string) *cli.Outcome {
 	_, st := engine.Verdict(d.Controles)
 	c := d.Compteurs
-	sum := []contract.Text{
-		contract.T("Verdict : "+d.VerdictTexte.FR, "Verdict: "+d.VerdictTexte.EN),
-		contract.T(fmt.Sprintf("Profil « %s » v%d", d.Profil.Nom, d.Profil.Version), fmt.Sprintf("Profile \"%s\" v%d", d.Profil.Nom, d.Profil.Version)),
-		contract.T(fmt.Sprintf("%d conformes, %d écarts bloquants, %d avertissements, %d erreurs, %d non applicables", c[engine.Pass], c[engine.Fail], c[engine.Warn], c[engine.Error], c[engine.Skip]),
-			fmt.Sprintf("%d passed, %d blocking failures, %d warnings, %d errors, %d not applicable", c[engine.Pass], c[engine.Fail], c[engine.Warn], c[engine.Error], c[engine.Skip])),
+	sum := []suite.Text{
+		suite.T("Verdict : "+d.VerdictTexte.FR, "Verdict: "+d.VerdictTexte.EN),
+		suite.T3(fmt.Sprintf("Profil « %s » v%d", d.Profil.Nom, d.Profil.Version), fmt.Sprintf("Profiel \"%s\" v%d", d.Profil.Nom, d.Profil.Version), fmt.Sprintf("Profile \"%s\" v%d", d.Profil.Nom, d.Profil.Version)),
+		suite.T3(fmt.Sprintf("%d conformes, %d écarts bloquants, %d avertissements, %d erreurs, %d non applicables", c[engine.Pass], c[engine.Fail], c[engine.Warn], c[engine.Error], c[engine.Skip]), fmt.Sprintf("%d geslaagd, %d blokkerende fouten, %d waarschuwingen, %d fouten, %d niet van toepassing", c[engine.Pass], c[engine.Fail], c[engine.Warn], c[engine.Error], c[engine.Skip]), fmt.Sprintf("%d passed, %d blocking failures, %d warnings, %d errors, %d not applicable", c[engine.Pass], c[engine.Fail], c[engine.Warn], c[engine.Error], c[engine.Skip])),
 	}
 	return &cli.Outcome{Status: st, Profile: d.Profil.Nom, Summary: sum, Findings: Findings(d), Data: d, Report: Document(d, lang)}
 }
 
 func tr(lang, fr, en string) string {
-	if lang == "en" {
+	if lang == "en" || lang == "nl" { // néerlandais : repli sur l'anglais (contrat v2)
 		return en
 	}
 	return fr
@@ -149,7 +147,7 @@ func Document(d *Data, lang string) *report.Document {
 	for _, r := range d.Controles {
 		st := statusLabel[r.Statut]
 		label := st[0]
-		if lang == "en" {
+		if lang == "en" || lang == "nl" { // néerlandais : repli sur l'anglais (contrat v2)
 			label = st[1]
 		}
 		corr := ""
@@ -177,6 +175,6 @@ func Document(d *Data, lang string) *report.Document {
 	doc.Sections = append(doc.Sections, report.Section{ID: "signatures", Title: l("Signatures", "Signatures"), Blocks: []report.Block{
 		{Signatures: []string{l("Technicien", "Technician") + " : " + d.Remise.Technicien, l("Utilisateur", "User") + " : " + d.Remise.Utilisateur}},
 	}})
-	doc.Findings = []contract.Finding{}
+	doc.Findings = []suite.Finding{}
 	return doc
 }

@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/maxb1906/etabli/pkg/safety"
-	"github.com/maxb1906/etabli/pkg/winutil"
 	"github.com/maxb1906/etabli/purge/internal/sys"
+	safety "github.com/maxb1906/socle/v2/safety/filet"
+	"github.com/maxb1906/socle/v2/winutil"
 )
 
 type fakeSys struct {

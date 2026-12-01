@@ -9,17 +9,17 @@ import (
 	"time"
 
 	"github.com/maxb1906/etabli/baluchon/internal/model"
-	"github.com/maxb1906/etabli/pkg/contract"
-	"github.com/maxb1906/etabli/pkg/winutil"
+	"github.com/maxb1906/socle/v2/suite"
+	"github.com/maxb1906/socle/v2/winutil"
 )
 
 // --- VPN Windows (rasphone.pbk) ---------------------------------------------
 
 type vpnWindows struct{}
 
-func (vpnWindows) ID() string           { return "vpn.windows" }
-func (vpnWindows) Category() string     { return "vpn" }
-func (vpnWindows) Title() contract.Text { return t("VPN Windows", "Windows VPN") }
+func (vpnWindows) ID() string        { return "vpn.windows" }
+func (vpnWindows) Category() string  { return "vpn" }
+func (vpnWindows) Title() suite.Text { return t("VPN Windows", "Windows VPN") }
 
 func pbkPath(u model.User) string {
 	return filepath.Join(u.AppData, "Microsoft", "Network", "Connections", "Pbk", "rasphone.pbk")
@@ -119,7 +119,7 @@ type openvpn struct{}
 
 func (openvpn) ID() string       { return "vpn.openvpn" }
 func (openvpn) Category() string { return "vpn" }
-func (openvpn) Title() contract.Text {
+func (openvpn) Title() suite.Text {
 	return t("VPN OpenVPN (configurations)", "OpenVPN (configurations)")
 }
 
@@ -154,7 +154,7 @@ type wireguard struct{}
 
 func (wireguard) ID() string       { return "vpn.wireguard" }
 func (wireguard) Category() string { return "vpn" }
-func (wireguard) Title() contract.Text {
+func (wireguard) Title() suite.Text {
 	return t("VPN WireGuard (tunnels exportés)", "WireGuard (exported tunnels)")
 }
 
@@ -218,7 +218,7 @@ type fortiTunnel struct {
 
 func (forticlient) ID() string       { return "vpn.forticlient" }
 func (forticlient) Category() string { return "vpn" }
-func (forticlient) Title() contract.Text {
+func (forticlient) Title() suite.Text {
 	return t("VPN FortiClient (tunnels)", "FortiClient VPN (tunnels)")
 }
 
@@ -311,7 +311,7 @@ type cisco struct{}
 
 func (cisco) ID() string       { return "vpn.cisco" }
 func (cisco) Category() string { return "vpn" }
-func (cisco) Title() contract.Text {
+func (cisco) Title() suite.Text {
 	return t("VPN Cisco Secure Client (profils)", "Cisco Secure Client VPN (profiles)")
 }
 

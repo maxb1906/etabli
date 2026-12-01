@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/maxb1906/etabli/pkg/contract"
-	"github.com/maxb1906/etabli/pkg/safety"
-	"github.com/maxb1906/etabli/pkg/winutil"
+	"github.com/maxb1906/socle/v2/cli"
+	safety "github.com/maxb1906/socle/v2/safety/filet"
+	"github.com/maxb1906/socle/v2/winutil"
 )
 
 type genericFamily struct{}
@@ -23,7 +23,7 @@ func (g genericFamily) Plan(c *Ctx) []safety.Action {
 			continue
 		}
 		out = append(out, safety.Action{
-			ID: "generic.uninstall:" + e.Key.String(), Kind: "generic.uninstall", Category: "residus", Risk: contract.RiskLow, Reversible: true, Admin: e.Key.Root == winutil.HKLM,
+			ID: "generic.uninstall:" + e.Key.String(), Kind: "generic.uninstall", Category: "residus", Risk: cli.RiskLow, Reversible: true, Admin: e.Key.Root == winutil.HKLM,
 			Title:    t("Entrée de désinstallation orpheline : "+e.Name, "Orphan uninstall entry: "+e.Name),
 			Steps:    []safety.Step{{Kind: "reg-delete", Target: e.Key.String(), Detail: t("désinstalleur absent : "+e.Exe, "missing uninstaller: "+e.Exe)}},
 			Selected: sel, Params: map[string]string{"key": e.Key.String()},
@@ -36,7 +36,7 @@ func (g genericFamily) Plan(c *Ctx) []safety.Action {
 				continue
 			}
 			out = append(out, safety.Action{
-				ID: "generic.task:" + task.Path, Kind: "generic.task", Category: "residus", Risk: contract.RiskLow, Reversible: true, Admin: true,
+				ID: "generic.task:" + task.Path, Kind: "generic.task", Category: "residus", Risk: cli.RiskLow, Reversible: true, Admin: true,
 				Title:    t("Tâche planifiée vers un exécutable absent : "+task.Path, "Scheduled task pointing to a missing executable: "+task.Path),
 				Steps:    []safety.Step{{Kind: "task-delete", Target: task.Path, Detail: t("exécutable absent : "+exe, "missing executable: "+exe)}},
 				Selected: sel, Params: map[string]string{"task": task.Path},
@@ -58,7 +58,7 @@ func (g genericFamily) Plan(c *Ctx) []safety.Action {
 			continue
 		}
 		out = append(out, safety.Action{
-			ID: "generic.service:" + s, Kind: "generic.service", Category: "residus", Risk: contract.RiskMedium, Reversible: true, Admin: true, Reboot: true,
+			ID: "generic.service:" + s, Kind: "generic.service", Category: "residus", Risk: cli.RiskMedium, Reversible: true, Admin: true, Reboot: true,
 			Title:    t("Service vers un binaire absent : "+s, "Service pointing to a missing binary: "+s),
 			Steps:    []safety.Step{{Kind: "reg-export", Target: `HKLM\` + kp}, {Kind: "service-delete", Target: s, Detail: t("binaire absent : "+exe, "missing binary: "+exe)}},
 			Selected: sel, Params: map[string]string{"service": s},
@@ -81,7 +81,7 @@ func (g genericFamily) Plan(c *Ctx) []safety.Action {
 			steps = append(steps, safety.Step{Kind: "move", Target: p})
 		}
 		out = append(out, safety.Action{
-			ID: "generic.emptydirs", Kind: "generic.emptydirs", Category: "residus", Risk: contract.RiskLow, Reversible: true, Admin: true,
+			ID: "generic.emptydirs", Kind: "generic.emptydirs", Category: "residus", Risk: cli.RiskLow, Reversible: true, Admin: true,
 			Title: t(fmt.Sprintf("%d dossier(s) d'éditeur vide(s)", len(empty)), fmt.Sprintf("%d empty vendor folder(s)", len(empty))),
 			Steps: steps, Selected: sel, Params: map[string]string{"folders": strings.Join(empty, "|")},
 		})

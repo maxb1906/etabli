@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/maxb1906/etabli/loupe/internal/collect"
-	"github.com/maxb1906/etabli/pkg/contract"
+	"github.com/maxb1906/socle/v2/suite"
 )
 
 func sample() *collect.Diagnosis {
@@ -20,16 +20,16 @@ func sample() *collect.Diagnosis {
 		Fiabilite: collect.Reliability{Disponible: true},
 		Conso:     collect.Procs{Echantillon: &collect.Sampling{Minutes: 1, TopCPU: []collect.ProcStat{{Nom: "x.exe", CPUMoyen: 30}}}, Fuites: []collect.Leak{{Nom: "y.exe", CroissanceMo: 80}}},
 		Energie:   collect.Power{Batteries: []collect.Battery{{Nom: "B", SantePct: 50}}, MinuteursReveil: "Timer"},
-		Conclusions: []contract.Finding{
-			{ID: "bsod.driver.recurrent:netwtw10.sys", Severity: contract.SevCritical, Title: contract.T("BSOD pilote", "BSOD driver")},
-			{ID: "boot.lent", Severity: contract.SevMedium, Title: contract.T("Lent", "Slow")},
+		Conclusions: []suite.Finding{
+			{ID: "bsod.driver.recurrent:netwtw10.sys", Severity: suite.SevCritical, Title: suite.T3("BSOD pilote", "Stuurprogramma BSOD", "BSOD driver")},
+			{ID: "boot.lent", Severity: suite.SevMedium, Title: suite.T3("Lent", "Traag", "Slow")},
 		},
 	}
 }
 
 func TestOutcomeAndReport(t *testing.T) {
 	d := sample()
-	if Status(d) != contract.StatusFail {
+	if Status(d) != suite.StatusFail {
 		t.Fatal(Status(d))
 	}
 	o := Outcome(d, "fr")
@@ -46,7 +46,7 @@ func TestOutcomeAndReport(t *testing.T) {
 		}
 	}
 	d.Conclusions = nil
-	if Status(d) != contract.StatusOK || !strings.Contains(Summary(d)[2].EN, "No notable") {
+	if Status(d) != suite.StatusOK || !strings.Contains(Summary(d)[2].EN, "No notable") {
 		t.Fatal("aucune conclusion")
 	}
 }
@@ -55,13 +55,13 @@ func TestCompare(t *testing.T) {
 	a := sample()
 	b := sample()
 	b.Boot.Dernier = &collect.BootRun{TotalMs: 40000}
-	b.Conclusions = []contract.Finding{b.Conclusions[1], {ID: "new", Severity: contract.SevLow, Title: contract.T("n", "n")}}
+	b.Conclusions = []suite.Finding{b.Conclusions[1], {ID: "new", Severity: suite.SevLow, Title: suite.T3("n", "n", "n")}}
 	c := Compare(a, b, time.Now().Add(-time.Hour), time.Now())
 	if len(c.Resolues) != 1 || len(c.Persistantes) != 1 || len(c.Nouvelles) != 1 || c.BootApresMs != 40000 {
 		t.Fatalf("%+v", c)
 	}
 	o := CompareOutcome(c, "en")
-	if o.Status != contract.StatusWarn || !strings.Contains(o.Summary[1].EN, "95.0 s → 40.0 s") {
+	if o.Status != suite.StatusWarn || !strings.Contains(o.Summary[1].EN, "95.0 s → 40.0 s") {
 		t.Fatal(o.Status, o.Summary)
 	}
 	if _, err := o.Report.HTML(); err != nil {

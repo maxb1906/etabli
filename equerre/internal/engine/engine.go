@@ -15,7 +15,7 @@ import (
 
 	"github.com/maxb1906/etabli/equerre/internal/probe"
 	"github.com/maxb1906/etabli/equerre/profiles"
-	"github.com/maxb1906/etabli/pkg/contract"
+	"github.com/maxb1906/socle/v2/suite"
 )
 
 // Outcome est le résultat brut d'un contrôle.
@@ -34,8 +34,8 @@ type Result struct {
 	Outcome     Outcome
 	Expected    string
 	Actual      string
-	Evidence    contract.Text
-	Remediation contract.Text
+	Evidence    suite.Text
+	Remediation suite.Text
 }
 
 // Statuts finaux.
@@ -53,14 +53,14 @@ type CheckResult struct {
 	ID         string         `json:"id"`
 	Nom        string         `json:"nom"`
 	Famille    string         `json:"famille"`
-	Titre      contract.Text  `json:"titre"`
+	Titre      suite.Text     `json:"titre"`
 	Gravite    string         `json:"gravite"`
 	Statut     string         `json:"statut"`
 	Resultat   Outcome        `json:"resultat"`
 	Attendu    string         `json:"attendu"`
 	Constate   string         `json:"constate"`
-	Preuve     contract.Text  `json:"preuve"`
-	Correction contract.Text  `json:"correction"`
+	Preuve     suite.Text     `json:"preuve"`
+	Correction suite.Text     `json:"correction"`
 	DureeMs    int64          `json:"duree_ms"`
 	Cle        string         `json:"cle"`
 	Params     map[string]any `json:"params,omitempty"`
@@ -176,18 +176,18 @@ type Ctx struct {
 
 // ParamDef décrit un paramètre (éditeur de profils de la GUI).
 type ParamDef struct {
-	Name     string        `json:"name"`
-	Kind     string        `json:"kind"` // string | int | bool | list | choice
-	Choices  []string      `json:"choices,omitempty"`
-	Desc     contract.Text `json:"desc"`
-	Required bool          `json:"required,omitempty"`
+	Name     string     `json:"name"`
+	Kind     string     `json:"kind"` // string | int | bool | list | choice
+	Choices  []string   `json:"choices,omitempty"`
+	Desc     suite.Text `json:"desc"`
+	Required bool       `json:"required,omitempty"`
 }
 
 // Def est la définition d'un contrôle du catalogue.
 type Def struct {
 	ID      string                        `json:"id"`
 	Family  string                        `json:"family"`
-	Title   contract.Text                 `json:"title"`
+	Title   suite.Text                    `json:"title"`
 	Params  []ParamDef                    `json:"params"`
 	Admin   bool                          `json:"admin"` // donne un résultat fiable seulement en administrateur
 	Timeout time.Duration                 `json:"-"`
@@ -307,14 +307,14 @@ func runOne(ctx context.Context, cat Catalog, c profiles.Control, pr probe.Probe
 	defer func() {
 		if r := recover(); r != nil {
 			cr.Resultat = Errored
-			cr.Preuve = contract.T(fmt.Sprintf("erreur interne : %v", r), fmt.Sprintf("internal error: %v", r))
+			cr.Preuve = suite.T3(fmt.Sprintf("erreur interne : %v", r), fmt.Sprintf("interne fout: %v", r), fmt.Sprintf("internal error: %v", r))
 		}
 		cr.Statut = Status(cr.Resultat, cr.Gravite)
 		cr.DureeMs = time.Since(start).Milliseconds()
 	}()
 	if !ok {
 		cr.Resultat = Errored
-		cr.Preuve = contract.T("contrôle inconnu dans ce catalogue", "unknown check in this catalogue")
+		cr.Preuve = suite.T3("contrôle inconnu dans ce catalogue", "onbekende controle in deze catalogus", "unknown check in this catalogue")
 		return cr
 	}
 	cr.Famille, cr.Titre = d.Family, d.Title
@@ -331,7 +331,7 @@ func runOne(ctx context.Context, cat Catalog, c profiles.Control, pr probe.Probe
 	go func() {
 		defer func() {
 			if r := recover(); r != nil {
-				ch <- Result{Outcome: Errored, Evidence: contract.T(fmt.Sprintf("erreur interne : %v", r), fmt.Sprintf("internal error: %v", r))}
+				ch <- Result{Outcome: Errored, Evidence: suite.T3(fmt.Sprintf("erreur interne : %v", r), fmt.Sprintf("interne fout: %v", r), fmt.Sprintf("internal error: %v", r))}
 			}
 		}()
 		ch <- d.Run(&Ctx{Context: cctx, Probe: pr}, Params(c.Params))
@@ -340,7 +340,7 @@ func runOne(ctx context.Context, cat Catalog, c profiles.Control, pr probe.Probe
 	select {
 	case r = <-ch:
 	case <-cctx.Done():
-		r = Result{Outcome: Undetermined, Evidence: contract.T("délai dépassé", "timed out")}
+		r = Result{Outcome: Undetermined, Evidence: suite.T3("délai dépassé", "tijdslimiet overschreden", "timed out")}
 	}
 	cr.Resultat, cr.Attendu, cr.Constate, cr.Preuve, cr.Correction = r.Outcome, r.Expected, r.Actual, r.Evidence, r.Remediation
 	return cr
@@ -354,28 +354,28 @@ const (
 )
 
 // Verdict calcule le verdict global et le statut du contrat.
-func Verdict(rs []CheckResult) (string, contract.Status) {
-	v, st := Conforme, contract.StatusOK
+func Verdict(rs []CheckResult) (string, suite.Status) {
+	v, st := Conforme, suite.StatusOK
 	for _, r := range rs {
 		switch r.Statut {
 		case Fail:
-			return NonConforme, contract.StatusFail
+			return NonConforme, suite.StatusFail
 		case Warn, Error:
-			v, st = AvecReserves, contract.StatusWarn
+			v, st = AvecReserves, suite.StatusWarn
 		}
 	}
 	return v, st
 }
 
 // VerdictText rend le verdict lisible.
-func VerdictText(v string) contract.Text {
+func VerdictText(v string) suite.Text {
 	switch v {
 	case Conforme:
-		return contract.T("CONFORME", "COMPLIANT")
+		return suite.T3("CONFORME", "CONFORM", "COMPLIANT")
 	case AvecReserves:
-		return contract.T("CONFORME AVEC RÉSERVES", "COMPLIANT WITH RESERVATIONS")
+		return suite.T3("CONFORME AVEC RÉSERVES", "CONFORM MET VOORBEHOUD", "COMPLIANT WITH RESERVATIONS")
 	}
-	return contract.T("NON CONFORME", "NOT COMPLIANT")
+	return suite.T3("NON CONFORME", "NIET CONFORM", "NOT COMPLIANT")
 }
 
 // Merge remplace dans base les résultats relancés (même clé).

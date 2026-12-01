@@ -13,8 +13,9 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/maxb1906/etabli/pkg/contract"
-	"github.com/maxb1906/etabli/pkg/winutil"
+	"github.com/maxb1906/socle/v2/cli"
+	"github.com/maxb1906/socle/v2/suite"
+	"github.com/maxb1906/socle/v2/winutil"
 )
 
 // Names sont les outils connus de la suite.
@@ -22,12 +23,12 @@ var Names = []string{"loupe", "equerre", "purge", "baluchon"}
 
 // Tool est un outil détecté.
 type Tool struct {
-	Name       string         `json:"nom"`
-	Path       string         `json:"chemin"`
-	Present    bool           `json:"present"`
-	Compatible bool           `json:"compatible"`
-	Info       *contract.Info `json:"contrat,omitempty"`
-	Error      string         `json:"erreur,omitempty"`
+	Name       string    `json:"nom"`
+	Path       string    `json:"chemin"`
+	Present    bool      `json:"present"`
+	Compatible bool      `json:"compatible"`
+	Info       *cli.Info `json:"contrat,omitempty"`
+	Error      string    `json:"erreur,omitempty"`
 }
 
 // exeName renvoie le nom de fichier de l'outil sur la plateforme.
@@ -61,14 +62,14 @@ func Discover(ctx context.Context, dir string) []Tool {
 			out = append(out, t)
 			continue
 		}
-		var info contract.Info
+		var info cli.Info
 		if err := json.Unmarshal(stdout.Bytes(), &info); err != nil {
 			t.Error = "--contract illisible : " + err.Error()
 			out = append(out, t)
 			continue
 		}
 		t.Info = &info
-		t.Compatible = info.Contract == contract.Version && info.Tool == n
+		t.Compatible = info.Contract == cli.Version && info.Tool == n
 		if !t.Compatible {
 			t.Error = fmt.Sprintf("contrat incompatible (%s, %s)", info.Contract, info.Tool)
 		}
@@ -126,15 +127,15 @@ func (ExecRunner) Run(ctx context.Context, r Request) (int, error) {
 	if err != nil && stderr.Len() > 0 {
 		err = fmt.Errorf("%v : %s", err, bytes.TrimSpace(stderr.Bytes()))
 	}
-	return contract.ExitError, err
+	return suite.ExitError, err
 }
 
 // ReadResult relit result.json d'une sortie d'outil.
-func ReadResult(out string) (*contract.Result, error) {
-	b, err := os.ReadFile(filepath.Join(out, contract.ResultFile))
+func ReadResult(out string) (*cli.Result, error) {
+	b, err := os.ReadFile(filepath.Join(out, cli.ResultFile))
 	if err != nil {
 		return nil, err
 	}
-	var res contract.Result
+	var res cli.Result
 	return &res, json.Unmarshal(b, &res)
 }

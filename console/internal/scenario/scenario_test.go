@@ -11,7 +11,8 @@ import (
 	"time"
 
 	"github.com/maxb1906/etabli/console/internal/tools"
-	"github.com/maxb1906/etabli/pkg/contract"
+	"github.com/maxb1906/socle/v2/cli"
+	"github.com/maxb1906/socle/v2/suite"
 )
 
 // FakeRunner simule les outils en écrivant des résultats réalistes.
@@ -25,19 +26,19 @@ func (f *FakeRunner) Run(_ context.Context, r tools.Request) (int, error) {
 	key := r.Tool.Name + "." + r.Args[0]
 	os.MkdirAll(r.Out, 0o700)
 	if key == f.Fail {
-		return contract.ExitError, errors.New("échec simulé")
+		return suite.ExitError, errors.New("échec simulé")
 	}
-	res := contract.Result{Contract: contract.Version, Tool: r.Tool.Name, Command: r.Args[0], Status: contract.StatusOK, Ended: time.Now(), Host: contract.Host{Name: "PC-TEST"},
-		Summary: []contract.Text{contract.T(key+" terminé", key+" done")}}
+	res := cli.Result{Contract: cli.Version, Tool: r.Tool.Name, Status: suite.StatusOK, Ended: time.Now(), Host: suite.Host{Name: "PC-TEST"},
+		Summary: suite.T(key+" terminé", key+" done")}
 	var data any
 	switch key {
 	case "loupe.diagnose":
-		res.Findings = []contract.Finding{{ID: "wu.echecs.repetes", Severity: contract.SevMedium, Title: contract.T("4 échecs WU", "4 WU failures"), Link: "purge:cache.wu"},
-			{ID: "profil.temporaire", Severity: contract.SevHigh, Title: contract.T("Profil temporaire", "Temp profile"), Link: "purge:profiles.corrupt"}}
+		res.Findings = []suite.Finding{{ID: "wu.echecs.repetes", Severity: suite.SevMedium, Title: suite.T3("4 échecs WU", "4 WU-fouten", "4 WU failures"), Link: "purge:cache.wu"},
+			{ID: "profil.temporaire", Severity: suite.SevHigh, Title: suite.T3("Profil temporaire", "Tijdelijk profiel", "Temp profile"), Link: "purge:profiles.corrupt"}}
 	case "purge.plan":
 		os.WriteFile(filepath.Join(r.Out, "plan.json"), []byte(`{"tool":"purge"}`), 0o600)
 	case "equerre.check":
-		data = map[string]any{"profil": map[string]any{"nom": "Base", "version": 2, "client": "ACME"}, "verdict": "conforme", "verdict_texte": contract.T("CONFORME", "COMPLIANT"),
+		data = map[string]any{"profil": map[string]any{"nom": "Base", "version": 2, "client": "ACME"}, "verdict": "conforme", "verdict_texte": suite.T3("CONFORME", "CONFORM", "COMPLIANT"),
 			"controles": []map[string]any{{"nom": "BitLocker", "famille": "securite", "statut": "pass", "gravite": "bloquant", "attendu": "actif", "constate": "actif"}}}
 	case "baluchon.capture":
 		dest := r.Args[2]
@@ -45,17 +46,17 @@ func (f *FakeRunner) Run(_ context.Context, r tools.Request) (int, error) {
 		os.WriteFile(filepath.Join(dest, "PC-ANCIEN_jd_2026-11-30.baluchon"), []byte("x"), 0o600)
 	case "baluchon.restore":
 		data = map[string]any{"archive": map[string]any{"poste": "PC-ANCIEN", "utilisateur": "jd", "categories": []map[string]any{{"id": "folders", "elements": 10, "taille": 2048}}},
-			"statistiques": map[string]int{"fait": 10}, "operations": []map[string]any{{"statut": "manuel", "detail": contract.T("Reconnecter Chrome", "Reconnect Chrome")}}}
+			"statistiques": map[string]int{"fait": 10}, "operations": []map[string]any{{"statut": "manuel", "detail": suite.T3("Reconnecter Chrome", "Chrome opnieuw verbinden", "Reconnect Chrome")}}}
 	case "loupe.compare":
-		res.Summary = []contract.Text{contract.T("Démarrage : 95 s → 40 s", "Boot: 95 s → 40 s")}
+		res.Summary = suite.T3("Démarrage : 95 s → 40 s", "Opstarten: 95 s → 40 s", "Boot: 95 s → 40 s")
 	}
 	if data != nil {
-		res.Data, _ = json.Marshal(data)
+		res.Extra = extraJSON(data)
 	}
 	b, _ := json.Marshal(res)
-	os.WriteFile(filepath.Join(r.Out, contract.ResultFile), b, 0o600)
-	os.WriteFile(filepath.Join(r.Out, contract.ReportFile), []byte("<html></html>"), 0o600)
-	return contract.ExitOK, nil
+	os.WriteFile(filepath.Join(r.Out, cli.ResultFile), b, 0o600)
+	os.WriteFile(filepath.Join(r.Out, cli.ReportFile), []byte("<html></html>"), 0o600)
+	return suite.ExitOK, nil
 }
 
 func allTools() []tools.Tool {
@@ -157,4 +158,11 @@ func TestArgsAndGuards(t *testing.T) {
 	if _, err := New(t.TempDir(), "inconnu", time.Now()); err == nil {
 		t.Fatal("scénario inconnu accepté")
 	}
+}
+
+// extraJSON range des données d'outil dans « extra.data » (result.json v2).
+func extraJSON(v any) json.RawMessage {
+	d, _ := json.Marshal(v)
+	b, _ := json.Marshal(cli.Extra{Data: d})
+	return b
 }

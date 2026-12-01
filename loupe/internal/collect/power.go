@@ -12,9 +12,8 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/maxb1906/socle/v2/suite"
 	"golang.org/x/text/encoding/charmap"
-
-	"github.com/maxb1906/etabli/pkg/contract"
 )
 
 const powercfg = "powercfg.exe"
@@ -35,7 +34,7 @@ func CollectPower(env *Env) Power {
 		}
 		os.Remove(xmlPath)
 	} else {
-		env.Gap("unavailable", contract.T("Rapport de batterie indisponible (powercfg).", "Battery report unavailable (powercfg)."))
+		env.Gap("unavailable", suite.T3("Rapport de batterie indisponible (powercfg).", "Batterijrapport niet beschikbaar (powercfg).", "Battery report unavailable (powercfg)."))
 	}
 	if len(p.Batteries) > 0 && env.ArtefactDir != "" {
 		out := filepath.Join(env.ArtefactDir, "battery-report.html")
@@ -59,7 +58,7 @@ func CollectPower(env *Env) Power {
 		p.DernierReveil = strings.Join(readLines(decodeOEM(o.Stdout)), "\n")
 	}
 	if !env.Admin {
-		env.Gap("not_admin", contract.T("Énergie par application (SRUM) : droits administrateur requis.", "Energy per application (SRUM): administrator rights required."))
+		env.Gap("not_admin", suite.T3("Énergie par application (SRUM) : droits administrateur requis.", "Energie per toepassing (SRUM): beheerdersrechten vereist.", "Energy per application (SRUM): administrator rights required."))
 		return p
 	}
 	csvPath := filepath.Join(tmp, "loupe-srum.csv")

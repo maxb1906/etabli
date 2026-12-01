@@ -9,8 +9,8 @@ import (
 
 	"github.com/maxb1906/etabli/equerre/internal/checks"
 	"github.com/maxb1906/etabli/equerre/profiles"
-	"github.com/maxb1906/etabli/pkg/cli"
-	"github.com/maxb1906/etabli/pkg/gui"
+	"github.com/maxb1906/socle/v2/cli"
+	"github.com/maxb1906/socle/v2/cli/gui"
 )
 
 //go:embed all:frontend

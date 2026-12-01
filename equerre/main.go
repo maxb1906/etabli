@@ -19,10 +19,10 @@ import (
 	"github.com/maxb1906/etabli/equerre/internal/probe"
 	"github.com/maxb1906/etabli/equerre/internal/pv"
 	"github.com/maxb1906/etabli/equerre/profiles"
-	"github.com/maxb1906/etabli/pkg/cli"
-	"github.com/maxb1906/etabli/pkg/contract"
-	"github.com/maxb1906/etabli/pkg/i18n"
-	"github.com/maxb1906/etabli/pkg/winutil"
+	"github.com/maxb1906/socle/v2/cli"
+	i18n "github.com/maxb1906/socle/v2/i18n/named"
+	"github.com/maxb1906/socle/v2/suite"
+	"github.com/maxb1906/socle/v2/winutil"
 )
 
 var version = "dev"
@@ -33,44 +33,45 @@ var locales embed.FS
 // newProbe est remplaçable dans les tests.
 var newProbe = probe.New
 
-var handoverFlags = []contract.FlagSpec{
-	{Name: "technicien", Kind: "string", Desc: contract.T("nom du technicien (PV)", "technician name (report)")},
-	{Name: "utilisateur", Kind: "string", Desc: contract.T("utilisateur destinataire (PV)", "receiving user (report)")},
-	{Name: "ticket", Kind: "string", Desc: contract.T("numéro de ticket (PV)", "ticket number (report)")},
+var handoverFlags = []cli.FlagSpec{
+	{Name: "technicien", Kind: "string", Desc: suite.T3("nom du technicien (PV)", "naam van de technicus (rapport)", "technician name (report)")},
+	{Name: "utilisateur", Kind: "string", Desc: suite.T3("utilisateur destinataire (PV)", "ontvangende gebruiker (rapport)", "receiving user (report)")},
+	{Name: "ticket", Kind: "string", Desc: suite.T3("numéro de ticket (PV)", "ticketnummer (rapport)", "ticket number (report)")},
 }
 
 func newTool() *cli.Tool {
 	t := &cli.Tool{
-		Name: "equerre", Title: contract.T("Équerre", "Équerre"), Version: version, Schema: "equerre/1",
-		Bundle: i18n.MustNew(i18n.Sub(locales, "locales")),
+		Name: "equerre", Title: suite.T3("Équerre", "Équerre", "Équerre"), Version: version, Schema: "equerre/1",
+		Suite:  suiteSpec,
+		Bundle: cli.NewBundle(i18n.Sub(locales, "locales")),
 	}
 	t.Commands = []*cli.Command{
 		{
-			Name: "check", Output: true, Risk: contract.RiskNone, Admin: contract.AdminRecommended,
-			Desc: contract.T("Vérifie le poste selon le profil (--profile) et produit le PV", "Checks the computer against the profile (--profile) and produces the report"),
-			Flags: append([]contract.FlagSpec{
-				{Name: "only", Kind: "string", Desc: contract.T("contrôles à exécuter (identifiants ou motifs séparés par des virgules)", "checks to run (comma-separated ids or patterns)")},
-				{Name: "retry", Kind: "string", Desc: contract.T("result.json précédent : relance seulement les écarts", "previous result.json: rerun failed checks only")},
+			Name: "check", Output: true, Risk: cli.RiskNone, Admin: suite.AdminRecommended,
+			Desc: suite.T3("Vérifie le poste selon le profil (--profile) et produit le PV", "Controleert de pc aan de hand van het profiel (--profile) en maakt het rapport", "Checks the computer against the profile (--profile) and produces the report"),
+			Flags: append([]cli.FlagSpec{
+				{Name: "only", Kind: "string", Desc: suite.T3("contrôles à exécuter (identifiants ou motifs séparés par des virgules)", "uit te voeren controles (id's of patronen, gescheiden door komma's)", "checks to run (comma-separated ids or patterns)")},
+				{Name: "retry", Kind: "string", Desc: suite.T3("result.json précédent : relance seulement les écarts", "vorige result.json: alleen de afwijkingen opnieuw controleren", "previous result.json: rerun failed checks only")},
 			}, handoverFlags...),
 			Run: runCheck,
 		},
 		{
-			Name: "pv", Output: true, Risk: contract.RiskNone, Admin: contract.AdminNo,
-			Desc:  contract.T("Régénère le PV à partir d'un result.json (--from) avec les noms et le ticket", "Regenerates the report from a result.json (--from) with names and ticket"),
-			Flags: append([]contract.FlagSpec{{Name: "from", Kind: "string", Desc: contract.T("result.json d'Équerre", "Équerre result.json")}}, handoverFlags...),
+			Name: "pv", Output: true, Risk: cli.RiskNone, Admin: suite.AdminNo,
+			Desc:  suite.T3("Régénère le PV à partir d'un result.json (--from) avec les noms et le ticket", "Maakt het rapport opnieuw uit een result.json (--from) met namen en ticket", "Regenerates the report from a result.json (--from) with names and ticket"),
+			Flags: append([]cli.FlagSpec{{Name: "from", Kind: "string", Desc: suite.T3("result.json d'Équerre", "result.json van Équerre", "Équerre result.json")}}, handoverFlags...),
 			Run:   runPV,
 		},
 		{
-			Name: "profiles", Risk: contract.RiskNone, Admin: contract.AdminNo,
-			Desc: contract.T("Liste les profils disponibles", "Lists available profiles"), Run: runProfiles,
+			Name: "profiles", Risk: cli.RiskNone, Admin: suite.AdminNo,
+			Desc: suite.T3("Liste les profils disponibles", "Toont de beschikbare profielen", "Lists available profiles"), Run: runProfiles,
 		},
 		{
-			Name: "validate", Risk: contract.RiskNone, Admin: contract.AdminNo,
-			Desc: contract.T("Valide un profil (--profile) et affiche les contrôles résolus", "Validates a profile (--profile) and shows resolved checks"), Run: runValidate,
+			Name: "validate", Risk: cli.RiskNone, Admin: suite.AdminNo,
+			Desc: suite.T3("Valide un profil (--profile) et affiche les contrôles résolus", "Valideert een profiel (--profile) en toont de opgeloste controles", "Validates a profile (--profile) and shows resolved checks"), Run: runValidate,
 		},
 		{
-			Name: "catalog", Risk: contract.RiskNone, Admin: contract.AdminNo,
-			Desc: contract.T("Catalogue des contrôles et de leurs paramètres", "Catalogue of checks and their parameters"), Run: runCatalog,
+			Name: "catalog", Risk: cli.RiskNone, Admin: suite.AdminNo,
+			Desc: suite.T3("Catalogue des contrôles et de leurs paramètres", "Catalogus van de controles en hun parameters", "Catalogue of checks and their parameters"), Run: runCatalog,
 		},
 	}
 	t.GUI = func(lang string) int { return runGUI(t, lang) }
@@ -114,19 +115,15 @@ func exampleNames() []string {
 }
 
 func readData(path string) (*pv.Data, error) {
-	b, err := os.ReadFile(path)
+	res, ex, err := cli.ReadResult(path)
 	if err != nil {
-		return nil, err
-	}
-	var res contract.Result
-	if err := json.Unmarshal(b, &res); err != nil {
 		return nil, err
 	}
 	if res.Tool != "equerre" {
 		return nil, fmt.Errorf("%s n'est pas un résultat d'Équerre", path)
 	}
 	var d pv.Data
-	return &d, json.Unmarshal(res.Data, &d)
+	return &d, json.Unmarshal(ex.Data, &d)
 }
 
 func runCheck(c *cli.Context) (*cli.Outcome, error) {
@@ -217,10 +214,10 @@ func runValidate(c *cli.Context) (*cli.Outcome, error) {
 	for _, ctl := range p.Controls {
 		fmt.Fprintf(&b, "  [%-13s] %s %s\n", ctl.Gravite, ctl.ID, ctl.Nom)
 	}
-	st := contract.StatusOK
+	st := suite.StatusOK
 	for _, pr := range probs {
 		fmt.Fprintf(&b, "ERREUR : %s\n", pr)
-		st = contract.StatusError
+		st = suite.StatusError
 	}
 	return &cli.Outcome{Status: st, Text: b.String(), Data: map[string]any{"profil": p, "problemes": probs}}, nil
 }
@@ -229,7 +226,7 @@ func runValidate(c *cli.Context) (*cli.Outcome, error) {
 type CatalogEntry struct {
 	ID     string            `json:"id"`
 	Family string            `json:"family"`
-	Title  contract.Text     `json:"title"`
+	Title  suite.Text        `json:"title"`
 	Params []engine.ParamDef `json:"params"`
 }
 

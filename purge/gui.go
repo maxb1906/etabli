@@ -7,11 +7,11 @@ import (
 	"path/filepath"
 	"strconv"
 
-	"github.com/maxb1906/etabli/pkg/cli"
-	"github.com/maxb1906/etabli/pkg/gui"
-	"github.com/maxb1906/etabli/pkg/safety"
-	"github.com/maxb1906/etabli/pkg/winutil"
 	"github.com/maxb1906/etabli/purge/internal/actions"
+	"github.com/maxb1906/socle/v2/cli"
+	"github.com/maxb1906/socle/v2/cli/gui"
+	safety "github.com/maxb1906/socle/v2/safety/filet"
+	"github.com/maxb1906/socle/v2/winutil"
 )
 
 //go:embed all:frontend

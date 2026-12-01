@@ -9,7 +9,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/maxb1906/etabli/pkg/winutil"
+	"github.com/maxb1906/socle/v2/winutil"
 )
 
 // Task est une tâche planifiée avec action d'exécution.

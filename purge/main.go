@@ -12,13 +12,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/maxb1906/etabli/pkg/cli"
-	"github.com/maxb1906/etabli/pkg/contract"
-	"github.com/maxb1906/etabli/pkg/i18n"
-	"github.com/maxb1906/etabli/pkg/safety"
-	"github.com/maxb1906/etabli/pkg/winutil"
 	"github.com/maxb1906/etabli/purge/internal/actions"
 	"github.com/maxb1906/etabli/purge/internal/sys"
+	"github.com/maxb1906/socle/v2/cli"
+	i18n "github.com/maxb1906/socle/v2/i18n/named"
+	safety "github.com/maxb1906/socle/v2/safety/filet"
+	"github.com/maxb1906/socle/v2/suite"
+	"github.com/maxb1906/socle/v2/winutil"
 )
 
 var version = "dev"
@@ -29,47 +29,48 @@ var locales embed.FS
 // newSys est remplaçable dans les tests.
 var newSys = sys.New
 
-var planFlags = []contract.FlagSpec{
-	{Name: "days", Kind: "int", Desc: contract.T("inactivité des profils en jours (défaut 90)", "profile inactivity in days (default 90)")},
-	{Name: "temp-days", Kind: "int", Desc: contract.T("âge des fichiers temporaires supprimés (défaut 7)", "age of deleted temporary files (default 7)")},
-	{Name: "exclude", Kind: "string", Desc: contract.T("comptes ou dossiers exclus, séparés par des virgules", "excluded accounts or folders, comma-separated")},
-	{Name: "select", Kind: "string", Desc: contract.T("actions à cocher (identifiants ou motifs, séparés par des virgules) au lieu du profil", "actions to select (ids or patterns, comma-separated) instead of the profile")},
-	{Name: "no-trash", Kind: "bool", Desc: contract.T("supprimer les profils sans passer par la corbeille (irréversible)", "delete profiles without the recycle bin (irreversible)")},
+var planFlags = []cli.FlagSpec{
+	{Name: "days", Kind: "int", Desc: suite.T3("inactivité des profils en jours (défaut 90)", "inactiviteit van profielen in dagen (standaard 90)", "profile inactivity in days (default 90)")},
+	{Name: "temp-days", Kind: "int", Desc: suite.T3("âge des fichiers temporaires supprimés (défaut 7)", "ouderdom van verwijderde tijdelijke bestanden (standaard 7)", "age of deleted temporary files (default 7)")},
+	{Name: "exclude", Kind: "string", Desc: suite.T3("comptes ou dossiers exclus, séparés par des virgules", "uitgesloten accounts of mappen, gescheiden door komma's", "excluded accounts or folders, comma-separated")},
+	{Name: "select", Kind: "string", Desc: suite.T3("actions à cocher (identifiants ou motifs, séparés par des virgules) au lieu du profil", "te selecteren acties (id's of patronen, gescheiden door komma's) in plaats van het profiel", "actions to select (ids or patterns, comma-separated) instead of the profile")},
+	{Name: "no-trash", Kind: "bool", Desc: suite.T3("supprimer les profils sans passer par la corbeille (irréversible)", "profielen verwijderen zonder prullenbak (onomkeerbaar)", "delete profiles without the recycle bin (irreversible)")},
 }
 
 func newTool() *cli.Tool {
 	t := &cli.Tool{
-		Name: "purge", Title: contract.T("Purge", "Purge"), Version: version, Schema: "purge/1", Writes: true,
-		Bundle: i18n.MustNew(i18n.Sub(locales, "locales")),
+		Name: "purge", Title: suite.T3("Purge", "Purge", "Purge"), Version: version, Schema: "purge/1", Writes: true,
+		Suite:  suiteSpec,
+		Bundle: cli.NewBundle(i18n.Sub(locales, "locales")),
 	}
 	t.Commands = []*cli.Command{
 		{
-			Name: "plan", Output: true, Risk: contract.RiskNone, Admin: contract.AdminRecommended,
-			Desc:  contract.T("Analyse et simulation : plan détaillé selon le profil (--profile prudent|standard|poste-recycle)", "Analysis and simulation: detailed plan for the profile (--profile prudent|standard|poste-recycle)"),
+			Name: "plan", Output: true, Risk: cli.RiskNone, Admin: suite.AdminRecommended,
+			Desc:  suite.T3("Analyse et simulation : plan détaillé selon le profil (--profile prudent|standard|poste-recycle)", "Analyse en simulatie: gedetailleerd plan voor het profiel (--profile prudent|standard|poste-recycle)", "Analysis and simulation: detailed plan for the profile (--profile prudent|standard|poste-recycle)"),
 			Flags: planFlags, Run: runPlan,
 		},
 		{
-			Name: "apply", Output: true, Writes: true, Risk: contract.RiskHigh, Admin: contract.AdminRequired,
-			Desc: contract.T("Exécute le plan (--plan plan.json ou recalculé) ; simulation sans --apply", "Executes the plan (--plan plan.json or recomputed); simulation without --apply"),
-			Flags: append([]contract.FlagSpec{
-				{Name: "plan", Kind: "string", Desc: contract.T("plan.json issu de « purge plan »", "plan.json from \"purge plan\"")},
-				{Name: "scope", Kind: "string", Desc: contract.T("user (sans élévation), admin ou all (défaut)", "user (no elevation), admin or all (default)")},
-				{Name: "no-restore-point", Kind: "bool", Desc: contract.T("continuer si le point de restauration est impossible", "continue if the restore point cannot be created")},
+			Name: "apply", Output: true, Writes: true, Risk: cli.RiskHigh, Admin: suite.AdminRequired,
+			Desc: suite.T3("Exécute le plan (--plan plan.json ou recalculé) ; simulation sans --apply", "Voert het plan uit (--plan plan.json of opnieuw berekend); simulatie zonder --apply", "Executes the plan (--plan plan.json or recomputed); simulation without --apply"),
+			Flags: append([]cli.FlagSpec{
+				{Name: "plan", Kind: "string", Desc: suite.T3("plan.json issu de « purge plan »", "plan.json uit \"purge plan\"", "plan.json from \"purge plan\"")},
+				{Name: "scope", Kind: "string", Desc: suite.T3("user (sans élévation), admin ou all (défaut)", "user (zonder verhoging), admin of all (standaard)", "user (no elevation), admin or all (default)")},
+				{Name: "no-restore-point", Kind: "bool", Desc: suite.T3("continuer si le point de restauration est impossible", "doorgaan als het herstelpunt niet kan worden gemaakt", "continue if the restore point cannot be created")},
 			}, planFlags...),
 			Run: runApply,
 		},
 		{
-			Name: "undo", Output: true, Writes: true, Risk: contract.RiskMedium, Admin: contract.AdminRequired, Args: "<id>",
-			Desc: contract.T("Annule une action de l'historique (simulation sans --apply)", "Undoes a history action (simulation without --apply)"),
+			Name: "undo", Output: true, Writes: true, Risk: cli.RiskMedium, Admin: suite.AdminRequired, Args: "<id>",
+			Desc: suite.T3("Annule une action de l'historique (simulation sans --apply)", "Maakt een actie uit de geschiedenis ongedaan (simulatie zonder --apply)", "Undoes a history action (simulation without --apply)"),
 			Run:  runUndo,
 		},
 		{
-			Name: "history", Risk: contract.RiskNone, Admin: contract.AdminNo,
-			Desc: contract.T("Historique des actions et état d'annulation", "Action history and undo state"), Run: runHistory,
+			Name: "history", Risk: cli.RiskNone, Admin: suite.AdminNo,
+			Desc: suite.T3("Historique des actions et état d'annulation", "Geschiedenis van acties en status van ongedaan maken", "Action history and undo state"), Run: runHistory,
 		},
 		{
-			Name: "trash", Writes: true, Risk: contract.RiskMedium, Admin: contract.AdminRequired, Args: "list | restore <id> | delete <id> | purge-expired",
-			Desc: contract.T("Corbeille Purge (rétention 7 jours) ; restore/delete/purge-expired exigent --apply", "Purge recycle bin (7-day retention); restore/delete/purge-expired require --apply"),
+			Name: "trash", Writes: true, Risk: cli.RiskMedium, Admin: suite.AdminRequired, Args: "list | restore <id> | delete <id> | purge-expired",
+			Desc: suite.T3("Corbeille Purge (rétention 7 jours) ; restore/delete/purge-expired exigent --apply", "Prullenbak van Purge (7 dagen bewaard); restore/delete/purge-expired vereisen --apply", "Purge recycle bin (7-day retention); restore/delete/purge-expired require --apply"),
 			Run:  runTrash,
 		},
 	}
@@ -116,7 +117,7 @@ func newCtx(c *cli.Context) (*actions.Ctx, error) {
 	ctx := &actions.Ctx{Context: c, Reg: winutil.SystemRegistry(), Sys: s, Paths: s.Paths(), Opts: opts, Now: time.Now(), Admin: winutil.IsAdmin(),
 		Trash: trash(s), Vendors: vendors, Logf: c.Logf}
 	if c.Out != nil {
-		ctx.RegDir = c.Out.Path(contract.ArtefactsDir, "reg")
+		ctx.RegDir = c.Out.Path(cli.ArtefactsDir, "reg")
 	}
 	return ctx, nil
 }
@@ -166,38 +167,38 @@ func runPlan(c *cli.Context) (*cli.Outcome, error) {
 	return planOutcome(c, p, ctx.Gaps()), nil
 }
 
-func planOutcome(c *cli.Context, p *safety.Plan, gaps []contract.Gap) *cli.Outcome {
+func planOutcome(c *cli.Context, p *safety.Plan, gaps []suite.Gap) *cli.Outcome {
 	tot := p.Totals()
-	sum := []contract.Text{
-		contract.T(fmt.Sprintf("%d action(s) possibles, %d cochée(s) (profil %s)", len(p.Actions), tot.Count, p.Profile), fmt.Sprintf("%d possible action(s), %d selected (profile %s)", len(p.Actions), tot.Count, p.Profile)),
-		contract.T("Espace récupérable (cochées) : "+safety.HumanSize(tot.Size), "Recoverable space (selected): "+safety.HumanSize(tot.Size)),
-		contract.T(fmt.Sprintf("Risque maximal : %s ; %d action(s) irréversible(s)", c.Tool.Bundle.T("fr", "risk."+string(tot.MaxRisk)), tot.Irreversible), fmt.Sprintf("Maximum risk: %s; %d irreversible action(s)", c.Tool.Bundle.T("en", "risk."+string(tot.MaxRisk)), tot.Irreversible)),
+	sum := []suite.Text{
+		suite.T3(fmt.Sprintf("%d action(s) possibles, %d cochée(s) (profil %s)", len(p.Actions), tot.Count, p.Profile), fmt.Sprintf("%d mogelijke actie(s), %d geselecteerd (profiel %s)", len(p.Actions), tot.Count, p.Profile), fmt.Sprintf("%d possible action(s), %d selected (profile %s)", len(p.Actions), tot.Count, p.Profile)),
+		suite.T("Espace récupérable (cochées) : "+safety.HumanSize(tot.Size), "Recoverable space (selected): "+safety.HumanSize(tot.Size)),
+		suite.T3(fmt.Sprintf("Risque maximal : %s ; %d action(s) irréversible(s)", c.Tool.Bundle.T("fr", "risk."+string(tot.MaxRisk)), tot.Irreversible), fmt.Sprintf("Maximaal risico: %s; %d onomkeerbare actie(s)", c.Tool.Bundle.T("en", "risk."+string(tot.MaxRisk)), tot.Irreversible), fmt.Sprintf("Maximum risk: %s; %d irreversible action(s)", c.Tool.Bundle.T("en", "risk."+string(tot.MaxRisk)), tot.Irreversible)),
 	}
 	if tot.RestorePoint {
-		sum = append(sum, contract.T("Un point de restauration sera créé avant l'exécution", "A restore point will be created before execution"))
+		sum = append(sum, suite.T3("Un point de restauration sera créé avant l'exécution", "Vóór de uitvoering wordt een herstelpunt gemaakt", "A restore point will be created before execution"))
 	}
-	return &cli.Outcome{Status: contract.StatusOK, Profile: p.Profile, Summary: sum, Findings: planFindings(p), Gaps: gaps, Reboot: false,
+	return &cli.Outcome{Status: suite.StatusOK, Profile: p.Profile, Summary: sum, Findings: planFindings(p), Gaps: gaps, Reboot: false,
 		Data: PlanData{Plan: p, Totals: tot}, Report: planReport(c.Lang, p, nil)}
 }
 
-func riskSeverity(r contract.Risk) contract.Severity {
+func riskSeverity(r cli.Risk) suite.Severity {
 	switch r {
-	case contract.RiskHigh:
-		return contract.SevHigh
-	case contract.RiskMedium:
-		return contract.SevMedium
-	case contract.RiskLow:
-		return contract.SevLow
+	case cli.RiskHigh:
+		return suite.SevHigh
+	case cli.RiskMedium:
+		return suite.SevMedium
+	case cli.RiskLow:
+		return suite.SevLow
 	}
-	return contract.SevInfo
+	return suite.SevInfo
 }
 
-func planFindings(p *safety.Plan) []contract.Finding {
-	var out []contract.Finding
+func planFindings(p *safety.Plan) []suite.Finding {
+	var out []suite.Finding
 	for _, a := range p.SelectedActions() {
-		f := contract.Finding{ID: "purge:" + a.ID, Severity: riskSeverity(a.Risk), Title: a.Title, Link: "purge:" + a.Kind}
+		f := suite.Finding{ID: "purge:" + a.ID, Severity: riskSeverity(a.Risk), Title: a.Title, Link: "purge:" + a.Kind}
 		if a.Size > 0 {
-			f.Title = contract.T(a.Title.FR+" ("+safety.HumanSize(a.Size)+")", a.Title.EN+" ("+safety.HumanSize(a.Size)+")")
+			f.Title = suite.T(a.Title.FR+" ("+safety.HumanSize(a.Size)+")", a.Title.EN+" ("+safety.HumanSize(a.Size)+")")
 		}
 		out = append(out, f)
 	}
@@ -222,10 +223,10 @@ func runApply(c *cli.Context) (*cli.Outcome, error) {
 	}
 	if len(p.SelectedActions()) == 0 {
 		o := planOutcome(c, p, ctx.Gaps())
-		o.Summary = append(o.Summary, contract.T("Aucune action cochée : rien à faire.", "No action selected: nothing to do."))
+		o.Summary = append(o.Summary, suite.T3("Aucune action cochée : rien à faire.", "Geen actie geselecteerd: niets te doen.", "No action selected: nothing to do."))
 		return o, nil
 	}
-	j, err := safety.NewJournal("purge", c.Out.Path(contract.JournalFile), historyPath(ctx.Sys))
+	j, err := safety.NewJournal("purge", c.Out.Path(cli.JournalFile), historyPath(ctx.Sys))
 	if err != nil {
 		return nil, err
 	}
@@ -235,19 +236,19 @@ func runApply(c *cli.Context) (*cli.Outcome, error) {
 	if err != nil {
 		return nil, err
 	}
-	var findings []contract.Finding
+	var findings []suite.Finding
 	for _, r := range rep.Results {
 		if r.Status != actions.Done {
-			sev := contract.SevHigh
+			sev := suite.SevHigh
 			if r.Status == actions.Skipped {
-				sev = contract.SevMedium
+				sev = suite.SevMedium
 			}
-			findings = append(findings, contract.Finding{ID: "purge:" + r.ID, Severity: sev, Title: contract.T(r.Title.FR+" : "+r.Error, r.Title.EN+": "+r.Error)})
+			findings = append(findings, suite.Finding{ID: "purge:" + r.ID, Severity: sev, Title: suite.T(r.Title.FR+" : "+r.Error, r.Title.EN+": "+r.Error)})
 		}
 	}
 	st := rep.Status()
 	if c.Err() != nil {
-		st = contract.StatusCancelled
+		st = suite.StatusPartial
 	}
 	return &cli.Outcome{Status: st, Reboot: rep.Reboot, Profile: p.Profile, Summary: rep.Summary(), Findings: findings, Gaps: ctx.Gaps(),
 		Data: PlanData{Plan: p, Totals: p.Totals(), Report: rep}, Report: planReport(c.Lang, p, rep)}, nil
@@ -265,16 +266,16 @@ func runUndo(c *cli.Context) (*cli.Outcome, error) {
 	if err != nil {
 		return nil, err
 	}
-	desc := contract.T(fmt.Sprintf("%s — %s (%s)", it.Action, it.Target, it.Detail), fmt.Sprintf("%s — %s (%s)", it.Action, it.Target, it.Detail))
+	desc := suite.T3(fmt.Sprintf("%s — %s (%s)", it.Action, it.Target, it.Detail), fmt.Sprintf("%s — %s (%s)", it.Action, it.Target, it.Detail), fmt.Sprintf("%s — %s (%s)", it.Action, it.Target, it.Detail))
 	switch {
 	case it.Undone:
 		return nil, fmt.Errorf("entrée %s déjà annulée", it.ID)
 	case !it.Reversible:
 		return nil, fmt.Errorf("entrée %s irréversible", it.ID)
 	case !c.Apply():
-		return &cli.Outcome{Summary: []contract.Text{contract.T("Annulation simulée : "+desc.FR, "Simulated undo: "+desc.EN)}, Data: it}, nil
+		return &cli.Outcome{Summary: []suite.Text{suite.T("Annulation simulée : "+desc.FR, "Simulated undo: "+desc.EN)}, Data: it}, nil
 	}
-	j, err := safety.NewJournal("purge", c.Out.Path(contract.JournalFile), historyPath(ctx.Sys))
+	j, err := safety.NewJournal("purge", c.Out.Path(cli.JournalFile), historyPath(ctx.Sys))
 	if err != nil {
 		return nil, err
 	}
@@ -284,7 +285,7 @@ func runUndo(c *cli.Context) (*cli.Outcome, error) {
 	if _, err := j.Record(safety.Entry{Action: "undo", Target: it.Target, Status: safety.EntryUndone, Ref: it.ID, Detail: "annulation de " + it.Action}); err != nil {
 		return nil, err
 	}
-	return &cli.Outcome{Summary: []contract.Text{contract.T("Annulé : "+desc.FR, "Undone: "+desc.EN)}, Data: it}, nil
+	return &cli.Outcome{Summary: []suite.Text{suite.T("Annulé : "+desc.FR, "Undone: "+desc.EN)}, Data: it}, nil
 }
 
 func runHistory(c *cli.Context) (*cli.Outcome, error) {

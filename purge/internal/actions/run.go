@@ -4,8 +4,9 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/maxb1906/etabli/pkg/contract"
-	"github.com/maxb1906/etabli/pkg/safety"
+	"github.com/maxb1906/socle/v2/cli"
+	safety "github.com/maxb1906/socle/v2/safety/filet"
+	"github.com/maxb1906/socle/v2/suite"
 )
 
 // BuildPlan détecte et simule toutes les actions (aucune écriture).
@@ -53,14 +54,14 @@ const (
 
 // Result est le résultat d'exécution d'une action.
 type Result struct {
-	ID     string        `json:"id"`
-	Kind   string        `json:"kind"`
-	Title  contract.Text `json:"title"`
-	Status string        `json:"statut"`
-	Error  string        `json:"erreur,omitempty"`
-	Freed  int64         `json:"libere"`
-	Reboot bool          `json:"redemarrage"`
-	Detail string        `json:"detail,omitempty"`
+	ID     string     `json:"id"`
+	Kind   string     `json:"kind"`
+	Title  suite.Text `json:"title"`
+	Status string     `json:"statut"`
+	Error  string     `json:"erreur,omitempty"`
+	Freed  int64      `json:"libere"`
+	Reboot bool       `json:"redemarrage"`
+	Detail string     `json:"detail,omitempty"`
 }
 
 // Report est le rapport avant/après d'une exécution.
@@ -142,14 +143,14 @@ func Undo(c *Ctx, e safety.Entry) error {
 }
 
 // Status calcule le statut d'une exécution.
-func (r *Report) Status() contract.Status {
-	st := contract.StatusOK
+func (r *Report) Status() suite.Status {
+	st := suite.StatusOK
 	for _, x := range r.Results {
 		switch x.Status {
 		case Failed:
-			st = contract.StatusFail
+			st = suite.StatusFail
 		case Skipped:
-			st = contract.Worst(st, contract.StatusWarn)
+			st = cli.Worst(st, suite.StatusWarn)
 		}
 	}
 	return st
@@ -165,7 +166,7 @@ func (r *Report) Freed() int64 {
 }
 
 // Summary résume l'exécution.
-func (r *Report) Summary() []contract.Text {
+func (r *Report) Summary() []suite.Text {
 	var done, failed, skipped int
 	for _, x := range r.Results {
 		switch x.Status {
@@ -177,18 +178,18 @@ func (r *Report) Summary() []contract.Text {
 			skipped++
 		}
 	}
-	out := []contract.Text{
-		contract.T(fmt.Sprintf("%d action(s) exécutée(s), %d en échec, %d ignorée(s)", done, failed, skipped), fmt.Sprintf("%d action(s) done, %d failed, %d skipped", done, failed, skipped)),
-		contract.T("Espace récupéré : "+safety.HumanSize(r.Freed()), "Space recovered: "+safety.HumanSize(r.Freed())),
+	out := []suite.Text{
+		suite.T3(fmt.Sprintf("%d action(s) exécutée(s), %d en échec, %d ignorée(s)", done, failed, skipped), fmt.Sprintf("%d actie(s) uitgevoerd, %d mislukt, %d overgeslagen", done, failed, skipped), fmt.Sprintf("%d action(s) done, %d failed, %d skipped", done, failed, skipped)),
+		suite.T("Espace récupéré : "+safety.HumanSize(r.Freed()), "Space recovered: "+safety.HumanSize(r.Freed())),
 	}
 	switch {
 	case r.RestorePoint.Created:
-		out = append(out, contract.T("Point de restauration créé", "Restore point created"))
+		out = append(out, suite.T3("Point de restauration créé", "Herstelpunt gemaakt", "Restore point created"))
 	case !r.RestorePoint.Existing.IsZero():
-		out = append(out, contract.T("Point de restauration récent réutilisé ("+r.RestorePoint.Existing.Local().Format("02/01 15:04")+")", "Recent restore point reused ("+r.RestorePoint.Existing.Local().Format("02/01 15:04")+")"))
+		out = append(out, suite.T("Point de restauration récent réutilisé ("+r.RestorePoint.Existing.Local().Format("02/01 15:04")+")", "Recent restore point reused ("+r.RestorePoint.Existing.Local().Format("02/01 15:04")+")"))
 	}
 	if r.Reboot {
-		out = append(out, contract.T("Redémarrage requis", "Reboot required"))
+		out = append(out, suite.T3("Redémarrage requis", "Herstart vereist", "Reboot required"))
 	}
 	return out
 }

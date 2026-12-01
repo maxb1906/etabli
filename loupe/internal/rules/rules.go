@@ -27,10 +27,10 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/maxb1906/socle/v2/cli"
+	i18n "github.com/maxb1906/socle/v2/i18n/named"
+	"github.com/maxb1906/socle/v2/suite"
 	"gopkg.in/yaml.v3"
-
-	"github.com/maxb1906/etabli/pkg/contract"
-	"github.com/maxb1906/etabli/pkg/i18n"
 )
 
 //go:embed rules.yaml
@@ -49,7 +49,7 @@ type Rule struct {
 	Cle string `yaml:"cle"`
 
 	cond *condition
-	sev  contract.Severity
+	sev  suite.Severity
 }
 
 type segment struct {
@@ -90,7 +90,7 @@ func Load(data []byte) ([]Rule, error) {
 			return nil, fmt.Errorf("règle %s : %w", r.ID, err)
 		}
 		r.cond = c
-		sev, ok := contract.ParseSeverity(r.Gravite)
+		sev, ok := cli.ParseSeverity(r.Gravite)
 		if !ok {
 			return nil, fmt.Errorf("règle %s : gravité inconnue %q", r.ID, r.Gravite)
 		}
@@ -318,8 +318,8 @@ func compare(v any, op string, want any) bool {
 
 // Evaluate applique les règles aux données (déjà converties en
 // map[string]any via JSON) et renvoie les conclusions triées par gravité.
-func Evaluate(rs []Rule, data map[string]any) []contract.Finding {
-	var out []contract.Finding
+func Evaluate(rs []Rule, data map[string]any) []suite.Finding {
+	var out []suite.Finding
 	for _, r := range rs {
 		var ms []match
 		walk(data, r.cond.path, data, &ms)
@@ -349,14 +349,14 @@ func Evaluate(rs []Rule, data map[string]any) []contract.Finding {
 	return out
 }
 
-func (r Rule) finding(key string, vars map[string]string) contract.Finding {
+func (r Rule) finding(key string, vars map[string]string) suite.Finding {
 	id := r.ID
 	if key != "" {
 		id += ":" + key
 	}
-	f := contract.Finding{
+	f := suite.Finding{
 		ID: id, Severity: r.sev, Link: r.Renvoi, Params: vars,
-		Title: contract.T(i18n.Format(r.Titre["fr"], vars), i18n.Format(r.Titre["en"], vars)),
+		Title: suite.T(i18n.Format(r.Titre["fr"], vars), i18n.Format(r.Titre["en"], vars)),
 	}
 	var fr, en []string
 	for _, p := range r.Pistes["fr"] {
@@ -365,7 +365,7 @@ func (r Rule) finding(key string, vars map[string]string) contract.Finding {
 	for _, p := range r.Pistes["en"] {
 		en = append(en, i18n.Format(p, vars))
 	}
-	f.Hint = contract.T(strings.Join(fr, "\n"), strings.Join(en, "\n"))
+	f.Hint = suite.T(strings.Join(fr, "\n"), strings.Join(en, "\n"))
 	return f
 }
 

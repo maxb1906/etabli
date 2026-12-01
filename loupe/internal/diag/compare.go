@@ -8,9 +8,9 @@ import (
 
 	"github.com/maxb1906/etabli/loupe/internal/collect"
 	"github.com/maxb1906/etabli/loupe/internal/minidump"
-	"github.com/maxb1906/etabli/pkg/cli"
-	"github.com/maxb1906/etabli/pkg/contract"
-	"github.com/maxb1906/etabli/pkg/report"
+	"github.com/maxb1906/socle/v2/cli"
+	report "github.com/maxb1906/socle/v2/cli/page"
+	"github.com/maxb1906/socle/v2/suite"
 )
 
 func lookup(code string) (minidump.BugCheck, bool) {
@@ -23,15 +23,15 @@ func lookup(code string) (minidump.BugCheck, bool) {
 
 // Comparison compare deux diagnostics (avant / après intervention).
 type Comparison struct {
-	Avant        time.Time          `json:"avant"`
-	Apres        time.Time          `json:"apres"`
-	BootAvantMs  int64              `json:"boot_avant_ms"`
-	BootApresMs  int64              `json:"boot_apres_ms"`
-	BSODAvant    int                `json:"bsod_avant_30j"`
-	BSODApres    int                `json:"bsod_apres_30j"`
-	Resolues     []contract.Finding `json:"resolues"`
-	Nouvelles    []contract.Finding `json:"nouvelles"`
-	Persistantes []contract.Finding `json:"persistantes"`
+	Avant        time.Time       `json:"avant"`
+	Apres        time.Time       `json:"apres"`
+	BootAvantMs  int64           `json:"boot_avant_ms"`
+	BootApresMs  int64           `json:"boot_apres_ms"`
+	BSODAvant    int             `json:"bsod_avant_30j"`
+	BSODApres    int             `json:"bsod_apres_30j"`
+	Resolues     []suite.Finding `json:"resolues"`
+	Nouvelles    []suite.Finding `json:"nouvelles"`
+	Persistantes []suite.Finding `json:"persistantes"`
 }
 
 func lastBoot(d *collect.Diagnosis) int64 {
@@ -45,8 +45,8 @@ func lastBoot(d *collect.Diagnosis) int64 {
 func Compare(before, after *collect.Diagnosis, tBefore, tAfter time.Time) Comparison {
 	c := Comparison{Avant: tBefore, Apres: tAfter, BootAvantMs: lastBoot(before), BootApresMs: lastBoot(after),
 		BSODAvant: before.BSOD.Total30j, BSODApres: after.BSOD.Total30j,
-		Resolues: []contract.Finding{}, Nouvelles: []contract.Finding{}, Persistantes: []contract.Finding{}}
-	in := func(list []contract.Finding, id string) bool {
+		Resolues: []suite.Finding{}, Nouvelles: []suite.Finding{}, Persistantes: []suite.Finding{}}
+	in := func(list []suite.Finding, id string) bool {
 		for _, f := range list {
 			if f.ID == id {
 				return true
@@ -72,25 +72,24 @@ func Compare(before, after *collect.Diagnosis, tBefore, tAfter time.Time) Compar
 // CompareOutcome construit le résultat de « loupe compare ».
 func CompareOutcome(c Comparison, lang string) *cli.Outcome {
 	t := tr{lang}
-	st := contract.StatusOK
-	var findings []contract.Finding
-	for _, f := range append(append([]contract.Finding{}, c.Nouvelles...), c.Persistantes...) {
+	st := suite.StatusOK
+	var findings []suite.Finding
+	for _, f := range append(append([]suite.Finding{}, c.Nouvelles...), c.Persistantes...) {
 		findings = append(findings, f)
-		if f.Severity.Rank() <= contract.SevMedium.Rank() {
-			st = contract.Worst(st, contract.StatusWarn)
+		if f.Severity.Rank() <= suite.SevMedium.Rank() {
+			st = cli.Worst(st, suite.StatusWarn)
 		}
-		if f.Severity == contract.SevCritical {
-			st = contract.StatusFail
+		if f.Severity == suite.SevCritical {
+			st = suite.StatusFail
 		}
 	}
-	sum := []contract.Text{
-		contract.T(fmt.Sprintf("%d conclusion(s) résolue(s), %d persistante(s), %d nouvelle(s)", len(c.Resolues), len(c.Persistantes), len(c.Nouvelles)),
-			fmt.Sprintf("%d conclusion(s) resolved, %d persisting, %d new", len(c.Resolues), len(c.Persistantes), len(c.Nouvelles))),
+	sum := []suite.Text{
+		suite.T3(fmt.Sprintf("%d conclusion(s) résolue(s), %d persistante(s), %d nouvelle(s)", len(c.Resolues), len(c.Persistantes), len(c.Nouvelles)), fmt.Sprintf("%d conclusie(s) opgelost, %d blijvend, %d nieuw", len(c.Resolues), len(c.Persistantes), len(c.Nouvelles)), fmt.Sprintf("%d conclusion(s) resolved, %d persisting, %d new", len(c.Resolues), len(c.Persistantes), len(c.Nouvelles))),
 	}
 	if c.BootAvantMs > 0 && c.BootApresMs > 0 {
-		sum = append(sum, contract.T(fmt.Sprintf("Démarrage : %s → %s", sec(c.BootAvantMs), sec(c.BootApresMs)), fmt.Sprintf("Boot: %s → %s", sec(c.BootAvantMs), sec(c.BootApresMs))))
+		sum = append(sum, suite.T3(fmt.Sprintf("Démarrage : %s → %s", sec(c.BootAvantMs), sec(c.BootApresMs)), fmt.Sprintf("Opstarten: %s → %s", sec(c.BootAvantMs), sec(c.BootApresMs)), fmt.Sprintf("Boot: %s → %s", sec(c.BootAvantMs), sec(c.BootApresMs))))
 	}
-	doc := &report.Document{Title: t.s("Comparaison avant / après", "Before / after comparison"), Findings: []contract.Finding{}}
+	doc := &report.Document{Title: t.s("Comparaison avant / après", "Before / after comparison"), Findings: []suite.Finding{}}
 	doc.Sections = []report.Section{
 		{ID: "chiffres", Title: t.s("Chiffres clés", "Key figures"), Blocks: []report.Block{report.TableBlock(
 			[]string{"", t.s("Avant", "Before"), t.s("Après", "After")},

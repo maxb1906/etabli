@@ -13,10 +13,9 @@ import (
 	"time"
 	"unsafe"
 
-	"golang.org/x/sys/windows"
-
 	"github.com/maxb1906/etabli/baluchon/internal/model"
-	"github.com/maxb1906/etabli/pkg/winutil"
+	"github.com/maxb1906/socle/v2/winutil"
+	"golang.org/x/sys/windows"
 )
 
 // New renvoie l'accès système Windows.

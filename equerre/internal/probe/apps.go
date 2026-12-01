@@ -4,7 +4,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/maxb1906/etabli/pkg/winutil"
+	"github.com/maxb1906/socle/v2/winutil"
 )
 
 // UninstallKeys sont les emplacements des programmes installés.

@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/maxb1906/etabli/loupe/internal/rules"
-	"github.com/maxb1906/etabli/pkg/winutil"
+	"github.com/maxb1906/socle/v2/winutil"
 )
 
 func TestIntegrationDiagnose(t *testing.T) {

@@ -11,15 +11,15 @@ import (
 	"time"
 
 	"github.com/maxb1906/etabli/baluchon/internal/model"
-	"github.com/maxb1906/etabli/pkg/contract"
+	"github.com/maxb1906/socle/v2/suite"
 )
 
 // folders : dossiers connus (par GUID) et dossiers choisis.
 type folders struct{}
 
-func (folders) ID() string           { return "folders" }
-func (folders) Category() string     { return "dossiers" }
-func (folders) Title() contract.Text { return t("Dossiers utilisateur", "User folders") }
+func (folders) ID() string        { return "folders" }
+func (folders) Category() string  { return "dossiers" }
+func (folders) Title() suite.Text { return t("Dossiers utilisateur", "User folders") }
 
 type folderData struct {
 	Known   []string          `json:"connus"`  // GUID capturés

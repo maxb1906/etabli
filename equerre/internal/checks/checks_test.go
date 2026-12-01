@@ -9,7 +9,7 @@ import (
 	"github.com/maxb1906/etabli/equerre/internal/engine"
 	"github.com/maxb1906/etabli/equerre/internal/probe"
 	"github.com/maxb1906/etabli/equerre/profiles"
-	"github.com/maxb1906/etabli/pkg/winutil"
+	"github.com/maxb1906/socle/v2/winutil"
 )
 
 type fake struct {

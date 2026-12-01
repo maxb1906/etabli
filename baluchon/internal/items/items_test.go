@@ -10,11 +10,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/pierrec/lz4/v4"
-
 	"github.com/maxb1906/etabli/baluchon/internal/archive"
 	"github.com/maxb1906/etabli/baluchon/internal/model"
-	"github.com/maxb1906/etabli/pkg/winutil"
+	"github.com/maxb1906/socle/v2/winutil"
+	"github.com/pierrec/lz4/v4"
 )
 
 type fakeSys struct {

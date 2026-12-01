@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/maxb1906/etabli/pkg/winutil"
+	"github.com/maxb1906/socle/v2/winutil"
 )
 
 // DSReg est l'état de jonction issu de « dsregcmd /status ».

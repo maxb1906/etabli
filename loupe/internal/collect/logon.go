@@ -4,8 +4,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/maxb1906/etabli/pkg/contract"
-	"github.com/maxb1906/etabli/pkg/winutil"
+	"github.com/maxb1906/socle/v2/suite"
+	"github.com/maxb1906/socle/v2/winutil"
 )
 
 // CollectLogon lit GPO, services, profils, applis au démarrage, lecteurs.
@@ -38,7 +38,7 @@ func elapsedMs(e winutil.Event) int64 {
 
 func collectGPO(env *Env) GPO {
 	g := GPO{CSE: []Timed{}, Scripts: []Timed{}}
-	evs := eventsSince(env, chGPO, nil, []int{8000, 8001, 5016, 5018}, env.Since(), contract.T("Journal GroupPolicy illisible", "GroupPolicy log unreadable"))
+	evs := eventsSince(env, chGPO, nil, []int{8000, 8001, 5016, 5018}, env.Since(), suite.T3("Journal GroupPolicy illisible", "Logboek GroupPolicy onleesbaar", "GroupPolicy log unreadable"))
 	if len(evs) == 0 {
 		return g
 	}
@@ -82,7 +82,7 @@ func collectGPO(env *Env) GPO {
 }
 
 func collectServices(env *Env) []ServiceFailure {
-	evs := eventsSince(env, chSystem, []string{"Service Control Manager"}, []int{7000, 7009, 7011, 7022, 7023, 7031, 7034}, env.Since(), contract.T("Journal Système illisible", "System log unreadable"))
+	evs := eventsSince(env, chSystem, []string{"Service Control Manager"}, []int{7000, 7009, 7011, 7022, 7023, 7031, 7034}, env.Since(), suite.T3("Journal Système illisible", "Systeemlogboek onleesbaar", "System log unreadable"))
 	m := map[string]*ServiceFailure{}
 	for _, e := range evs {
 		name := e.Data["param1"]
@@ -122,7 +122,7 @@ func containsInt(s []int, v int) bool {
 
 func collectProfile(env *Env) Profile {
 	var p Profile
-	evs := eventsSince(env, chApp, []string{"Microsoft-Windows-User Profiles Service"}, []int{1511, 1515, 1530}, env.Since(), contract.T("Journal Application illisible", "Application log unreadable"))
+	evs := eventsSince(env, chApp, []string{"Microsoft-Windows-User Profiles Service"}, []int{1511, 1515, 1530}, env.Since(), suite.T3("Journal Application illisible", "Toepassingslogboek onleesbaar", "Application log unreadable"))
 	for _, e := range evs {
 		switch e.ID {
 		case 1511:
@@ -197,7 +197,7 @@ func collectStartup(env *Env) Startup {
 	}
 	tasks, err := env.Sys.LogonTasks()
 	if err != nil {
-		env.Gap(gapReason(err, env.Admin), contract.T("Tâches planifiées non lues : "+err.Error(), "Scheduled tasks not read: "+err.Error()))
+		env.Gap(gapReason(err, env.Admin), suite.T("Tâches planifiées non lues : "+err.Error(), "Scheduled tasks not read: "+err.Error()))
 	}
 	for _, t := range tasks {
 		s.Entrees = append(s.Entrees, StartupEntry{Nom: t.Path, Commande: t.Command, Source: "Tâche à l'ouverture de session", Actif: t.Enabled})

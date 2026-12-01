@@ -19,9 +19,8 @@ import (
 
 	"github.com/go-ole/go-ole"
 	"github.com/go-ole/go-ole/oleutil"
+	"github.com/maxb1906/socle/v2/winutil"
 	"golang.org/x/sys/windows"
-
-	"github.com/maxb1906/etabli/pkg/winutil"
 )
 
 var (

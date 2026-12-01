@@ -8,9 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/maxb1906/etabli/pkg/contract"
-	"github.com/maxb1906/etabli/pkg/safety"
-	"github.com/maxb1906/etabli/pkg/winutil"
+	"github.com/maxb1906/socle/v2/cli"
+	safety "github.com/maxb1906/socle/v2/safety/filet"
+	"github.com/maxb1906/socle/v2/suite"
+	"github.com/maxb1906/socle/v2/winutil"
 )
 
 const (
@@ -148,7 +149,7 @@ func (f profilesFamily) Plan(c *Ctx) []safety.Action {
 		}
 		if !p.Exists {
 			out = append(out, safety.Action{
-				ID: "profiles.orphan_key:" + p.SID, Kind: "profiles.orphan_key", Category: "profils", Risk: contract.RiskLow, Reversible: true, Admin: true,
+				ID: "profiles.orphan_key:" + p.SID, Kind: "profiles.orphan_key", Category: "profils", Risk: cli.RiskLow, Reversible: true, Admin: true,
 				Title:    t(fmt.Sprintf("Clé ProfileList sans dossier : %s (%s)", label, p.Path), fmt.Sprintf("ProfileList key without folder: %s (%s)", label, p.Path)),
 				Steps:    []safety.Step{{Kind: "reg-export", Target: `HKLM\` + profileList + `\` + p.Key}, {Kind: "reg-delete", Target: `HKLM\` + profileList + `\` + p.Key}},
 				Selected: !protected && selectedIn(c.Opts.Profile, ProfileStandard, ProfileRecycle), Params: map[string]string{"sid": p.SID, "key": p.Key},
@@ -184,7 +185,7 @@ func (f profilesFamily) Plan(c *Ctx) []safety.Action {
 			"recycle":     {"poste recyclé, dernière utilisation il y a " + days + " jours", "recycled computer, last used " + days + " days ago"},
 		}[reason]
 		a := safety.Action{
-			ID: "profiles.delete:" + p.SID, Kind: "profiles.delete", Category: "profils", Risk: contract.RiskMedium, Admin: true, Size: size,
+			ID: "profiles.delete:" + p.SID, Kind: "profiles.delete", Category: "profils", Risk: cli.RiskMedium, Admin: true, Size: size,
 			Title:  t(fmt.Sprintf("Supprimer le profil %s — %s", label, why[0]), fmt.Sprintf("Delete profile %s — %s", label, why[1])),
 			Params: map[string]string{"sid": p.SID, "path": p.Path, "reason": reason, "account": p.Account},
 			Steps: []safety.Step{
@@ -220,7 +221,7 @@ func (f profilesFamily) Plan(c *Ctx) []safety.Action {
 		}
 		size, _ := safety.DirSize(full)
 		out = append(out, safety.Action{
-			ID: "profiles.orphan_folder:" + name, Kind: "profiles.orphan_folder", Category: "profils", Risk: contract.RiskMedium, Reversible: true, Admin: true, Size: size,
+			ID: "profiles.orphan_folder:" + name, Kind: "profiles.orphan_folder", Category: "profils", Risk: cli.RiskMedium, Reversible: true, Admin: true, Size: size,
 			Title:    t("Dossier de profil sans clé ProfileList : "+full, "Profile folder without ProfileList key: "+full),
 			Steps:    []safety.Step{{Kind: "move", Target: full, Detail: t("vers la corbeille Purge", "to the Purge recycle bin")}},
 			Selected: selectedIn(c.Opts.Profile, ProfileStandard, ProfileRecycle), Params: map[string]string{"path": full},
@@ -232,7 +233,7 @@ func (f profilesFamily) Plan(c *Ctx) []safety.Action {
 
 func (profilesFamily) repairAction(main, bak Profile, label string) safety.Action {
 	return safety.Action{
-		ID: "profiles.repair_bak:" + main.SID, Kind: "profiles.repair_bak", Category: "profils", Risk: contract.RiskMedium, Reversible: true, Admin: true,
+		ID: "profiles.repair_bak:" + main.SID, Kind: "profiles.repair_bak", Category: "profils", Risk: cli.RiskMedium, Reversible: true, Admin: true,
 		Title: t(fmt.Sprintf("Réparer le profil %s (clés %s et %s.bak en double, profil temporaire probable)", label, main.SID, main.SID),
 			fmt.Sprintf("Repair profile %s (duplicate %s and %s.bak keys, probable temporary profile)", label, main.SID, main.SID)),
 		Steps: []safety.Step{
@@ -240,14 +241,14 @@ func (profilesFamily) repairAction(main, bak Profile, label string) safety.Actio
 			{Kind: "reg-delete", Target: main.SID, Detail: t("clé défectueuse ("+main.Path+")", "faulty key ("+main.Path+")")},
 			{Kind: "reg-rename", Target: main.SID + ".bak → " + main.SID, Detail: t("profil réel ("+bak.Path+"), State=0, RefCount=0", "real profile ("+bak.Path+"), State=0, RefCount=0")},
 		},
-		Warnings: []contract.Text{t("L'utilisateur doit être déconnecté ; redémarrer ensuite.", "The user must be logged off; restart afterwards.")},
+		Warnings: []suite.Text{t("L'utilisateur doit être déconnecté ; redémarrer ensuite.", "The user must be logged off; restart afterwards.")},
 		Reboot:   true, Params: map[string]string{"sid": main.SID},
 	}
 }
 
 func (profilesFamily) renameBakAction(bak Profile, label string) safety.Action {
 	return safety.Action{
-		ID: "profiles.repair_bak:" + bak.SID, Kind: "profiles.repair_bak", Category: "profils", Risk: contract.RiskMedium, Reversible: true, Admin: true,
+		ID: "profiles.repair_bak:" + bak.SID, Kind: "profiles.repair_bak", Category: "profils", Risk: cli.RiskMedium, Reversible: true, Admin: true,
 		Title:  t("Réparer le profil "+label+" (seule la clé .bak existe)", "Repair profile "+label+" (only the .bak key exists)"),
 		Steps:  []safety.Step{{Kind: "reg-export", Target: bak.Key}, {Kind: "reg-rename", Target: bak.Key + " → " + bak.SID}},
 		Reboot: true, Params: map[string]string{"sid": bak.SID},
@@ -290,7 +291,7 @@ func (profilesFamily) baluchonArchives(c *Ctx) []safety.Action {
 		steps = append(steps, safety.Step{Kind: "move", Target: p})
 	}
 	return []safety.Action{{
-		ID: "profiles.baluchon_archives", Kind: "profiles.baluchon_archives", Category: "profils", Risk: contract.RiskLow, Reversible: true, Admin: true, Size: size,
+		ID: "profiles.baluchon_archives", Kind: "profiles.baluchon_archives", Category: "profils", Risk: cli.RiskLow, Reversible: true, Admin: true, Size: size,
 		Title: t(fmt.Sprintf("%d archive(s) Baluchon restée(s) sur le poste", len(found)), fmt.Sprintf("%d Baluchon archive(s) left on the computer", len(found))),
 		Steps: steps, Selected: c.Opts.Profile == ProfileRecycle, Params: map[string]string{"files": strings.Join(found, "|")},
 	}}

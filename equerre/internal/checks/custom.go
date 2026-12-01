@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/maxb1906/etabli/equerre/internal/engine"
-	"github.com/maxb1906/etabli/pkg/winutil"
+	"github.com/maxb1906/socle/v2/winutil"
 )
 
 func custom() []engine.Def {

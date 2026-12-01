@@ -6,7 +6,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/maxb1906/etabli/pkg/winutil"
+	"github.com/maxb1906/socle/v2/winutil"
 )
 
 // New renvoie, hors Windows, une sonde dont chaque lecture est
