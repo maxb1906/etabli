@@ -6,6 +6,7 @@ require (
 	filippo.io/age v1.3.2
 	github.com/go-ole/go-ole v1.3.0
 	github.com/klauspost/compress v1.20.5
+	github.com/maxb1906/releve v1.1.0
 	github.com/maxb1906/socle/v2 v2.0.0
 	github.com/pierrec/lz4/v4 v4.1.34
 	golang.org/x/sys v0.50.0
@@ -45,3 +46,5 @@ require (
 )
 
 replace github.com/maxb1906/socle/v2 => ../socle
+
+replace github.com/maxb1906/releve => ../releve

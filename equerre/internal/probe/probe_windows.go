@@ -19,6 +19,7 @@ import (
 
 	"github.com/go-ole/go-ole"
 	"github.com/go-ole/go-ole/oleutil"
+	"github.com/maxb1906/releve/inventory"
 	"github.com/maxb1906/socle/v2/winutil"
 	"golang.org/x/sys/windows"
 )
@@ -293,8 +294,19 @@ func stateName(st uint32) string {
 	return "unknown"
 }
 
+// Apps lit les logiciels installés avec la collecte de Relevé (entrées de
+// désinstallation fusionnées avec l'API Windows Installer, paquets Appx) :
+// un seul inventaire pour les suites ; repli sur la lecture directe du
+// registre si Relevé ne trouve rien.
 func (s *System) Apps() ([]App, error) {
-	s.once.apps.Do(func() { s.apps, s.appsErr = ReadApps(s.reg) })
+	s.once.apps.Do(func() {
+		sw, _ := inventory.InstalledSoftware(context.Background())
+		if len(sw) == 0 {
+			s.apps, s.appsErr = ReadApps(s.reg)
+			return
+		}
+		s.apps = FromInventory(sw)
+	})
 	return s.apps, s.appsErr
 }
 

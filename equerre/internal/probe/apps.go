@@ -4,6 +4,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/maxb1906/releve/inventory"
 	"github.com/maxb1906/socle/v2/winutil"
 )
 
@@ -57,4 +58,23 @@ func ReadApps(reg winutil.Registry) ([]App, error) {
 	}
 	sort.Slice(out, func(i, j int) bool { return strings.ToLower(out[i].Name) < strings.ToLower(out[j].Name) })
 	return out, nil
+}
+
+// FromInventory convertit l'inventaire de Relevé (releve/inventory) en
+// programmes installés, triés par nom ; les composants masqués sont ignorés
+// (comme dans « Applications et fonctionnalités »).
+func FromInventory(sw []inventory.Software) []App {
+	var out []App
+	for _, x := range sw {
+		if x.Hidden || x.Name == "" {
+			continue
+		}
+		src := "Relevé:" + x.Kind
+		if x.Kind == "appx" {
+			src = "Appx"
+		}
+		out = append(out, App{Name: x.Name, Version: x.Version, Publisher: x.Publisher, Source: src})
+	}
+	sort.Slice(out, func(i, j int) bool { return strings.ToLower(out[i].Name) < strings.ToLower(out[j].Name) })
+	return out
 }

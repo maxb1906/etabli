@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/maxb1906/releve/inventory"
 	"github.com/maxb1906/socle/v2/winutil"
 )
 
@@ -71,5 +72,12 @@ func TestReadApps(t *testing.T) {
 	}
 	if _, err := ReadApps(winutil.NewMemRegistry()); err == nil {
 		t.Fatal("registre vide accepté")
+	}
+}
+
+func TestFromInventory(t *testing.T) {
+	apps := FromInventory([]inventory.Software{{Name: "Zoom", Version: "6", Kind: "exe"}, {Name: "Composant", Hidden: true}, {Name: "agent", Kind: "msi"}})
+	if len(apps) != 2 || apps[0].Name != "agent" || apps[1].Source != "Relevé:exe" {
+		t.Fatalf("%+v", apps)
 	}
 }
