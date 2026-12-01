@@ -2,6 +2,7 @@ package collect
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -21,7 +22,12 @@ type fakeSys struct {
 func (f *fakeSys) LastBootTime() (time.Time, error) { return time.Now().Add(-20 * 24 * time.Hour), nil }
 func (f *fakeSys) Uptime() time.Duration            { return 0 }
 func (f *fakeSys) Processes() ([]ProcSample, error) {
-	s := f.snaps[f.i%len(f.snaps)]
+	// Au-delà des instantanés prévus, l'échantillonnage s'arrête (erreur) :
+	// le test ne dépend plus de la vitesse de la machine.
+	if f.i >= len(f.snaps) {
+		return nil, errors.New("plus d'instantané")
+	}
+	s := f.snaps[f.i]
 	f.i++
 	return s, nil
 }
