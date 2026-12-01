@@ -11,7 +11,8 @@ Géomètre : la console à la racine, les outils dans `outils\`) :
 
 ```
 etabli.exe             console
-outils\                baluchon.exe, equerre.exe, loupe.exe, purge.exe
+outils\                baluchon.exe, equerre.exe, purge.exe
+                       + loupe.exe (suite Casse, dépôt loupe) pour les scénarios « poste lent » et « ticket récurrent »
                        + facultatif : cdb.exe (Debugging Tools), outils officiels des éditeurs
                        (MCPR.exe, avastclear.exe, SaRAcmd.exe…), jamais téléchargés par la suite
 outils\vendors.exemple.yaml
@@ -24,7 +25,7 @@ Les rapports sont écrits dans `rapports\` à la racine (à côté d'`etabli.exe
 lancé depuis `outils\`), ou dans `%LOCALAPPDATA%\Etabli\rapports` si ce dossier n'est pas inscriptible.
 Les dossiers d'intervention de la console vont dans `interventions\`. Chaque interface garde ses
 données WebView2 dans `outils\<outil>-data\` (`etabli-data\` pour la console). Les outils restent
-utilisables seuls : `outils\loupe.exe` sans argument ouvre son interface.
+utilisables seuls : `outils\equerre.exe` sans argument ouvre son interface.
 
 **SmartScreen / EDR** : les exes ne sont pas signés. Débloquer le fichier (Propriétés > Débloquer) ou
 prévoir une exclusion ; la signature de code reste à mettre en place (question ouverte du cadrage).
@@ -70,29 +71,11 @@ etabli status E:\INT-1234
 etabli deliver E:\INT-1234
 ```
 
-## 3. Loupe (lecture seule)
+## 3. Loupe (suite Casse)
 
-```bat
-loupe.exe diagnose [--minutes 0|1|5] [--days 30|90]
-loupe.exe compare avant\result.json apres\result.json
-```
-
-- Démarrage : durée totale, chemin principal, post-démarrage (événement 100), éléments qui ralentissent
-  (101-110), arrêts lents (200-203), tendance, démarrage rapide, uptime réel.
-- Ouverture de session : GPO (8000/8001, extensions 5016, scripts), services en échec (70xx), profil
-  temporaire (1511/1515/1530), applications au démarrage (Run, RunOnce, Wow6432, dossiers Démarrage,
-  tâches à l'ouverture de session, état « désactivé » du Gestionnaire des tâches), lecteurs réseau
-  injoignables.
-- Instabilité : écrans bleus (1001, 41, 6008), erreurs WHEA, minidumps (code d'arrêt, pilote suspect
-  avec niveau de confiance), fiabilité. Poser `cdb.exe` à côté de Loupe pour une analyse `!analyze -v`.
-- Consommation : instantané des processus, échantillonnage (option), mémoire engagée, fuites probables.
-- Énergie : batterie (usure, cycles), énergie par application (SRUM, administrateur), veille moderne,
-  minuteurs de réveil ; rapports officiels `powercfg` joints dans `artefacts\`.
-
-Lancer Loupe **dans la session de l'utilisateur** (applications au démarrage, lecteurs réseau), puis
-« Relancer en administrateur » pour les minidumps et SRUM. Code de sortie : 2 si une conclusion
-critique, 1 si haute/moyenne, sinon 0. Les conclusions marquées « Action Purge proposée » alimentent le
-scénario « poste lent ».
+Loupe a rejoint la suite de dépannage **Casse** (réorganisation des suites, décembre 2026) et vit dans
+son propre dépôt (`loupe`, voir son README). Les scénarios « poste lent » et « ticket récurrent » de la
+console Établi l'utilisent s'il est présent dans `outils\` (bundle `suite-complete`).
 
 ## 4. Équerre (lecture seule)
 

@@ -7,7 +7,9 @@ LDFLAGS    := -s -w -X main.version=$(VERSION)
 GOFLAGS_W  := CGO_ENABLED=0 GOOS=windows GOARCH=amd64
 # Disposition livrée : etabli.exe à la racine, les outils dans outils\.
 # cible:dossier du paquet main (cible relative à $(DIST))
-TOOLS      := etabli:console outils/baluchon:baluchon outils/loupe:loupe outils/equerre:equerre outils/purge:purge
+TOOLS      := etabli:console outils/baluchon:baluchon outils/equerre:equerre outils/purge:purge
+# Loupe (suite Casse) et Feuillet (produit autonome) sont dans leurs propres
+# dépôts ; les bundles de suite les prennent dans les dossiers voisins.
 
 .PHONY: all fmt fmt-check vet vet-windows test test-race dist clean
 

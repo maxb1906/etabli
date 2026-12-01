@@ -30,25 +30,8 @@ Copier `dist\windows-amd64\` dans `C:\Etabli\` (ou sur une clé) : `etabli.exe` 
 
 ## 2. Loupe
 
-- [ ] W10-SALE, utilisateur standard : `loupe diagnose` → code 0/1/2, lacunes « minidumps : droits
-      administrateur » et « SRUM » signalées, pas d'erreur.
-- [ ] Administrateur : démarrages (durée, chemin principal), graphique de tendance, éléments qui
-      ralentissent (101-110) cohérents avec l'Observateur d'événements.
-- [ ] Démarrage rapide détecté ; uptime réel cohérent avec `systeminfo` après plusieurs « Arrêter ».
-- [ ] W11-AD : GPO utilisateur/ordinateur et extension lente remontées ; script de session lent signalé.
-- [ ] Service volontairement cassé (`sc config <svc> binPath= C:\x.exe` + redémarrage) → conclusion
-      « service en échec » avec renvoi Purge.
-- [ ] Lecteur réseau vers un serveur éteint → conclusion « lecteur injoignable ».
-- [ ] Applications au démarrage : une entrée désactivée dans le Gestionnaire des tâches apparaît
-      « Actif : Non ».
-- [ ] Écran bleu provoqué (`NotMyFault64.exe /crash` de Sysinternals, ou CrashOnCtrlScroll) : après
-      redémarrage, plantage listé (1001/41), minidump lu, code d'arrêt traduit, pilote suspect
-      `myfault.sys` désigné avec confiance « moyenne ».
-- [ ] Avec `cdb.exe` dans `outils\` : confiance « haute » et `FAILURE_BUCKET_ID`.
-- [ ] Portable : santé de batterie, `artefacts\battery-report.html` ; poste fixe : section masquée.
-- [ ] `--minutes 1` : échantillonnage (top CPU) ; processus gourmand (`stress`/boucle PowerShell)
-      remonté ; fuite simulée (script qui alloue en boucle) signalée.
-- [ ] `loupe compare avant\result.json apres\result.json` : résolues / persistantes / nouvelles.
+Loupe a rejoint la suite Casse et son propre dépôt : sa recette est dans `loupe/docs/RECETTE.md`.
+Pour les scénarios de la console ci-dessous, copier `loupe.exe` dans `outils\`.
 
 ## 3. Équerre
 

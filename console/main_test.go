@@ -42,6 +42,12 @@ func TestEndToEndRealTools(t *testing.T) {
 	}
 	bin := t.TempDir()
 	root, _ := filepath.Abs("..")
+	// Loupe vit dans son propre dépôt (réorganisation des suites) : il est
+	// compilé depuis le dossier voisin ../loupe, sinon le test est sauté.
+	loupe := filepath.Join(root, "..", "loupe")
+	if _, err := os.Stat(filepath.Join(loupe, "go.mod")); err != nil {
+		t.Skip("dépôt loupe absent à côté d'etabli")
+	}
 	for _, name := range []string{"loupe", "purge", "equerre", "baluchon"} {
 		exe := filepath.Join(bin, name)
 		if runtime.GOOS == "windows" {
@@ -49,6 +55,10 @@ func TestEndToEndRealTools(t *testing.T) {
 		}
 		cmd := exec.Command("go", "build", "-o", exe, "./"+name)
 		cmd.Dir = root
+		if name == "loupe" {
+			cmd = exec.Command("go", "build", "-o", exe, ".")
+			cmd.Dir = loupe
+		}
 		if out, err := cmd.CombinedOutput(); err != nil {
 			t.Fatalf("build %s : %v\n%s", name, err, out)
 		}

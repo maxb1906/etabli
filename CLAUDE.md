@@ -38,7 +38,7 @@ Ne t'arrête pas dessus : prends l'option la plus prudente et la plus simple, pu
 - Un `Makefile` sans espaces fragiles (le dossier du projet contient un espace : **toujours citer les chemins**).
 
 ## Définition de « terminé »
-1. Les 5 binaires `dist/windows-amd64/{etabli,baluchon,loupe,equerre,purge}.exe` se compilent via `make dist`.
+1. Les 4 binaires `dist/windows-amd64/{etabli,baluchon,equerre,purge}.exe` se compilent via `make dist` (Loupe : dépôt `loupe`).
 2. `go test ./...` passe sous Linux ; workflow `.github/workflows/ci.yml` (Linux + `windows-latest`) prêt, avec des tests d'intégration Windows sous le tag `integration`.
 3. Chaque outil : GUI complète, CLI conforme au contrat, rapport HTML autonome, FR/EN.
 4. La console Établi détecte les outils, lit `--contract`, déroule les 5 scénarios du cadrage et produit fiche ticket, PV de remise et dossier d'intervention.

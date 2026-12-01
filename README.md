@@ -8,7 +8,6 @@ technicien exporte.
 | Outil | Rôle | Écrit sur le poste ? |
 |---|---|---|
 | **Établi** (`etabli.exe`) | Console : détecte les outils, déroule les scénarios, produit fiche ticket, PV de remise et dossier d'intervention | Non (pilote les outils) |
-| **Loupe** (`loupe.exe`) | Lenteurs au démarrage et à l'ouverture de session, écrans bleus (minidumps), consommation en arrière-plan, énergie | Non (lecture seule) |
 | **Équerre** (`equerre.exe`) | Conformité d'un poste avant remise, d'après un profil YAML ; PV de remise | Non (lecture seule) |
 | **Purge** (`purge.exe`) | Profils obsolètes ou corrompus, résidus de désinstallation, caches système | Oui : simulation → confirmation → filet |
 | **Baluchon** (`baluchon.exe`) | Capture et restauration du profil utilisateur dans une archive chiffrée `.baluchon` | Oui (restauration) : simulation → confirmation |
@@ -20,7 +19,8 @@ Disposition livrée (comme Géomètre) : la console à la racine, les outils dan
 
 ```
 etabli.exe
-outils\  baluchon.exe  equerre.exe  loupe.exe  purge.exe  vendors.exemple.yaml
+outils\  baluchon.exe  equerre.exe  purge.exe  vendors.exemple.yaml
+         (+ loupe.exe, feuillet.exe… d'une autre suite s'ils sont présents)
 profils\ base-entreprise.yaml  poste-entra.yaml  poste-hybride.yaml
 rapports\        (créé à l'usage : sorties des outils et de la console)
 interventions\   (créé à l'usage : dossiers d'intervention de la console)
@@ -33,9 +33,6 @@ REM Interface graphique de la console
 etabli.exe
 
 cd outils
-
-REM Diagnostic d'un poste lent (lecture seule)
-loupe.exe diagnose --out D:\rapports\loupe
 
 REM Conformité avant remise, code 0/1/2 en fin de séquence
 equerre.exe check --profile profils\poste-hybride.yaml --technicien "M. Durand" --quiet
@@ -87,7 +84,7 @@ Prérequis : Go (version de `go.mod`), `make`. Aucune dépendance npm ni CGO : l
 compilée par `go build -tags desktop,production`, en croisé depuis Linux ou macOS.
 
 ```sh
-make dist          # dist/windows-amd64/etabli.exe, outils/{baluchon,loupe,equerre,purge}.exe, profils/
+make dist          # dist/windows-amd64/etabli.exe, outils/{baluchon,equerre,purge}.exe, profils/
 make test          # tests unitaires (Linux)
 make vet vet-windows
 ```
