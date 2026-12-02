@@ -24,7 +24,7 @@ func Edition(version string) *edition.Edition {
 	return &edition.Edition{
 		ID: edition.Etabli, Name: "Établi", Dir: "Etabli",
 		Kind:     suite.T3("Intervention", "Interventie", "Intervention"),
-		Subtitle: suite.T3("Intervention sur poste : migration, remise, nettoyage, incident", "Interventie op de pc: migratie, overdracht, opschonen, incident", "Workstation intervention: migration, handover, clean-up, incident"),
+		Subtitle: suite.T3("Suite d'intervention — migration de poste, remise, nettoyage, collecte forensic", "Interventiesuite — migratie van pc's, overdracht, opschonen, forensische verzameling", "Intervention suite — computer migration, handover, clean-up, forensic collection"),
 		Accent:   "#7a4b1e",
 		Tools:    []string{"baluchon", "equerre", "purge", "scelle"},
 		Profiles: sub,
