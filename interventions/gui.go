@@ -1,4 +1,4 @@
-package main
+package interventions
 
 import (
 	"context"
@@ -9,9 +9,9 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/maxb1906/etabli/console/internal/deliver"
-	"github.com/maxb1906/etabli/console/internal/scenario"
-	"github.com/maxb1906/etabli/console/internal/tools"
+	"github.com/maxb1906/etabli/interventions/internal/deliver"
+	"github.com/maxb1906/etabli/interventions/internal/scenario"
+	"github.com/maxb1906/etabli/interventions/internal/tools"
 	"github.com/maxb1906/socle/v2/cli"
 	"github.com/maxb1906/socle/v2/cli/gui"
 	"github.com/maxb1906/socle/v2/winutil"
@@ -102,7 +102,7 @@ func (a *App) Deliver(dir string) (deliver.Files, error) {
 	if err != nil {
 		return deliver.Files{}, err
 	}
-	return deliver.Build(iv, a.common.Lang(), version)
+	return deliver.Build(iv, a.common.Lang(), Version)
 }
 
 // Profiles interroge Équerre pour la liste de ses profils.

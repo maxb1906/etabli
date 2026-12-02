@@ -1,8 +1,10 @@
-// Établi — console de la suite « Poste Utilisateur, Dépannage Support &
-// Migration ». Détecte les outils posés à côté d'elle, lit leur --contract,
-// déroule les scénarios (état repris depuis le dossier d'intervention) et
-// produit fiche ticket, PV de remise et dossier d'intervention.
-package main
+// Package interventions : les interventions guidées d'Établi (scénarios en
+// plusieurs étapes et plusieurs sessions : capture/restauration Baluchon,
+// Purge confirmée, redémarrage, réinstallation, PV de remise, fiche ticket).
+// Depuis la réorganisation des suites, c'est une extension de l'édition
+// Intervention du moteur de console commun : « etabli interventions … »
+// (sans argument : sa fenêtre).
+package interventions
 
 import (
 	"embed"
@@ -10,19 +12,21 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"time"
 
-	"github.com/maxb1906/etabli/console/internal/deliver"
-	"github.com/maxb1906/etabli/console/internal/scenario"
-	"github.com/maxb1906/etabli/console/internal/tools"
+	"github.com/maxb1906/etabli/interventions/internal/deliver"
+	"github.com/maxb1906/etabli/interventions/internal/scenario"
+	"github.com/maxb1906/etabli/interventions/internal/tools"
 	"github.com/maxb1906/socle/v2/cli"
 	i18n "github.com/maxb1906/socle/v2/i18n/named"
 	"github.com/maxb1906/socle/v2/suite"
 	"github.com/maxb1906/socle/v2/winutil"
 )
 
-var version = "dev"
+// Version est fixée par la console (édition Intervention).
+var Version = "dev"
 
 //go:embed locales/*.json
 var locales embed.FS
@@ -37,6 +41,10 @@ func toolsDir() string {
 	// outils\ à côté de la console ; repli sur le dossier de la console
 	// (disposition à plat).
 	dir := filepath.Join(winutil.ExeDir(), winutil.ToolsDirName)
+	// Disposition du bundle (moteur commun) : outils\<arch>\*.exe.
+	if st, err := os.Stat(filepath.Join(dir, runtime.GOARCH)); err == nil && st.IsDir() {
+		return filepath.Join(dir, runtime.GOARCH)
+	}
 	if st, err := os.Stat(dir); err == nil && st.IsDir() {
 		return dir
 	}
@@ -45,7 +53,7 @@ func toolsDir() string {
 
 func newTool() *cli.Tool {
 	t := &cli.Tool{
-		Name: "etabli", Title: suite.T3("Établi", "Établi", "Établi"), Version: version, Schema: "etabli/1", Writes: true,
+		Name: "interventions", Title: suite.T3("Établi — interventions guidées", "Établi — begeleide interventies", "Établi — guided interventions"), Version: Version, Schema: "etabli/1", Writes: true,
 		Bundle: cli.NewBundle(i18n.Sub(locales, "locales")),
 	}
 	str := func(name, fr, en string) cli.FlagSpec {
@@ -179,7 +187,7 @@ func runDeliver(c *cli.Context) (*cli.Outcome, error) {
 	if err != nil {
 		return nil, err
 	}
-	files, err := deliver.Build(iv, c.Lang, version)
+	files, err := deliver.Build(iv, c.Lang, Version)
 	if err != nil {
 		return nil, err
 	}
@@ -210,6 +218,6 @@ func runVerify(c *cli.Context) (*cli.Outcome, error) {
 	return &cli.Outcome{Text: "Dossier intègre (manifeste global vérifié).\n", Data: []string{}}, nil
 }
 
-func main() {
-	os.Exit(newTool().Main(os.Args[1:]))
-}
+// Main exécute les interventions guidées (args sans le mot « interventions »)
+// et renvoie le code de sortie.
+func Main(args []string) int { return newTool().Main(args) }

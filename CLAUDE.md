@@ -41,5 +41,5 @@ Ne t'arrête pas dessus : prends l'option la plus prudente et la plus simple, pu
 1. Les 4 binaires `dist/windows-amd64/{etabli,baluchon,equerre,purge}.exe` se compilent via `make dist` (Loupe : dépôt `loupe`).
 2. `go test ./...` passe sous Linux ; workflow `.github/workflows/ci.yml` (Linux + `windows-latest`) prêt, avec des tests d'intégration Windows sous le tag `integration`.
 3. Chaque outil : GUI complète, CLI conforme au contrat, rapport HTML autonome, FR/EN.
-4. La console Établi détecte les outils, lit `--contract`, déroule les 5 scénarios du cadrage et produit fiche ticket, PV de remise et dossier d'intervention.
+4. La console Établi est l'**édition Intervention** du moteur commun `socle/console` (`console/` : édition + `profils/*.yaml` + `cmd/etabli`) ; les interventions guidées en plusieurs étapes (ancienne console : scénarios, PV, fiche ticket) sont dans `interventions/`, exposées par `etabli interventions`.
 5. Docs : `README.md` (FR), `docs/UTILISATION.md`, `docs/RECETTE.md` (checklist de tests sur VM Win10/Win11 par Maxime), `docs/DECISIONS.md`, `docs/AVANCEMENT.md`, profils Équerre d'exemple.

@@ -1,0 +1,13 @@
+# Remplacement de poste : état des lieux en lecture seule de l'ancien poste.
+# Capture, restauration et PV : intervention guidée (« etabli interventions »).
+id: remplacement
+order: 1
+label: {fr: "Remplacement de poste", nl: "Vervanging van een pc", en: "Computer replacement"}
+description:
+  fr: "Baluchon (détection du profil à migrer) puis Équerre (conformité) sur le poste. La capture, la restauration et le PV de remise se font dans l'intervention guidée."
+  nl: "Baluchon (detectie van het te migreren profiel) en daarna Équerre (conformiteit) op de pc. Vastleggen, terugzetten en het overdrachtsrapport gebeuren in de begeleide interventie."
+  en: "Baluchon (detection of the profile to migrate) then Équerre (compliance) on the computer. Capture, restore and the handover report are done in the guided intervention."
+duration: {min: 60, max: 180}
+steps:
+  - {tool: baluchon, profile: detection}
+  - {tool: equerre, profile: conformite, params: {profil: base-entreprise}}

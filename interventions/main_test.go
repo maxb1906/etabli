@@ -1,4 +1,4 @@
-package main
+package interventions
 
 import (
 	"bytes"
@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/maxb1906/etabli/console/internal/scenario"
+	"github.com/maxb1906/etabli/interventions/internal/scenario"
 	"github.com/maxb1906/socle/v2/cli"
 )
 
@@ -26,7 +26,7 @@ func TestContractAndScenarios(t *testing.T) {
 	}
 	code, out := run("--contract")
 	var info cli.Info
-	if code != 0 || json.Unmarshal([]byte(out), &info) != nil || info.Tool != "etabli" {
+	if code != 0 || json.Unmarshal([]byte(out), &info) != nil || info.Tool != "interventions" {
 		t.Fatal(out)
 	}
 	if code, out := run("scenarios"); code != 0 || strings.Count(out, "\n") != 5 {

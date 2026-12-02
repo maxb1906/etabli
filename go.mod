@@ -10,7 +10,6 @@ require (
 	github.com/maxb1906/socle/v2 v2.0.0
 	github.com/pierrec/lz4/v4 v4.1.34
 	golang.org/x/sys v0.50.0
-	golang.org/x/text v0.44.0
 	gopkg.in/yaml.v3 v3.0.1
 )
 
@@ -43,6 +42,8 @@ require (
 	github.com/yusufpapurcu/wmi v1.2.4 // indirect
 	golang.org/x/crypto v0.59.0 // indirect
 	golang.org/x/net v0.63.0 // indirect
+	golang.org/x/term v0.48.0 // indirect
+	golang.org/x/text v0.44.0 // indirect
 )
 
 replace github.com/maxb1906/socle/v2 => ../socle

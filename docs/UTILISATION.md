@@ -32,7 +32,31 @@ prévoir une exclusion ; la signature de code reste à mettre en place (question
 
 ## 2. Console Établi
 
-`etabli.exe` affiche les outils détectés (version, contrat compatible) et les cinq scénarios :
+Depuis la réorganisation des suites, `etabli.exe` est l'**édition Intervention** du moteur de console
+commun aux trois suites (celui de Géomètre) : onglets Bilans, Cibles, Lancement, Résultats, Dossiers,
+Outils. Diagnostic **local** par défaut (seul le profil Incident accepte une cible distante).
+
+| Bilan (un clic) | Étapes | Écrit sur le poste ? |
+|---|---|---|
+| Remplacement de poste | Baluchon (détection) → Équerre (conformité) | non |
+| Réinstallation | Baluchon (détection) → Équerre (conformité) | non |
+| Remise d'un poste recyclé | Purge simulation « poste recyclé » → Équerre (conformité, PV) | non |
+| Nettoyage | Cadastre (analyse + sélection) → Purge simulation de cette sélection | non |
+| Incident | Scellé (en premier) → Tamis 5 min → Aplomb → Relevé | non (collecte) |
+
+```bat
+etabli run --profile nettoyage --target local
+etabli profiles      etabli tools --verify      etabli dossiers      etabli launch
+```
+
+Les outils doivent être dans la disposition du bundle (`outils\manifest.json`, `outils\amd64\*.exe`) ;
+un outil d'une autre suite présent (Cadastre, Tamis, Aplomb, Relevé…) est utilisé.
+
+### Interventions guidées (en plusieurs étapes)
+
+Les opérations qui **modifient** le poste et s'étalent sur plusieurs sessions restent dans les
+interventions guidées : onglet Outils → « Interventions guidées », ou `etabli interventions`
+(sans argument : leur fenêtre ; `etabli interventions help`) :
 
 | Scénario | Étapes |
 |---|---|
@@ -52,23 +76,23 @@ Les étapes qui modifient le poste (restauration Baluchon, exécution Purge) exi
 confirmation après lecture du rapport de simulation de l'étape précédente. `purge apply` demande
 l'élévation UAC si la console n'est pas administrateur.
 
-**Livrables** (bouton « Générer les livrables » ou `etabli deliver <dossier>`) :
+**Livrables** (bouton « Générer les livrables » ou `etabli interventions deliver <dossier>`) :
 - `ticket.html` et `ticket.md` (à coller dans GLPI, Jira SM, Zendesk) : symptôme, constats, actions,
   avant/après ;
 - `pv.html` : conformité Équerre, éléments restaurés par Baluchon, actions restant à faire,
   signatures (imprimer en PDF depuis le navigateur) ;
 - `index.html` : sommaire du dossier avec un lien vers chaque rapport ;
-- `manifest.json` (SHA-256 de chaque fichier) et `manifest.json.sha256` ; `etabli verify <dossier>`
+- `manifest.json` (SHA-256 de chaque fichier) et `manifest.json.sha256`  ; `etabli interventions verify <dossier>`
   détecte toute modification.
 
 En ligne de commande :
 
 ```bat
-etabli tools
-etabli new poste_lent E:\INT-1234 --technicien "M. Durand" --utilisateur "J. Dupont" --ticket INT-1234 --symptome "Démarrage de 4 minutes"
-etabli step E:\INT-1234 next            (répéter ; les étapes qui modifient le poste exigent --apply)
-etabli status E:\INT-1234
-etabli deliver E:\INT-1234
+etabli interventions tools
+etabli interventions new poste_lent E:\INT-1234 --technicien "M. Durand" --utilisateur "J. Dupont" --ticket INT-1234 --symptome "Démarrage de 4 minutes"
+etabli interventions step E:\INT-1234 next   (répéter ; les étapes qui modifient le poste exigent --apply)
+etabli interventions status E:\INT-1234
+etabli interventions deliver E:\INT-1234
 ```
 
 ## 3. Loupe (suite Casse)

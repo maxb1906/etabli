@@ -46,19 +46,22 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist/outils
-          for t in etabli:console outils/baluchon:baluchon outils/equerre:equerre outils/purge:purge; do
+          for t in etabli:console/cmd/etabli outils/baluchon:baluchon outils/equerre:equerre outils/purge:purge; do
             name="${t%%:*}"; dir="${t##*:}"
             CGO_ENABLED=0 go build -trimpath -tags desktop,production -o "dist/$name.exe" "./$dir"
           done
       - name: Contrat --contract de chaque outil
         shell: bash
         run: |
-          for t in etabli outils/baluchon outils/equerre outils/purge; do
+          for t in outils/baluchon outils/equerre outils/purge; do
             n="${t##*/}"
-            "./dist/$t.exe" --contract > "contract-$n.json"
-            python -c "import json; d=json.load(open('contract-$n.json')); assert d['contract']=='etabli/1' and d['tool']=='$n', d"
+            "./dist/$t.exe" suite info --json > "suite-$n.json"
+            python -c "import json; d=json.load(open('suite-$n.json')); assert d['contract']=='2' and d['tool']=='$n', d"
           done
-          ./dist/etabli.exe tools
+          # Console (édition Intervention du moteur commun) : profils et interventions guidées.
+          ./dist/etabli.exe version
+          ./dist/etabli.exe profiles
+          ./dist/etabli.exe interventions scenarios
       - name: Exécutions sans écriture (fumée)
         shell: bash
         run: |
@@ -68,7 +71,7 @@ jobs:
           ./dist/outils/purge.exe plan --out out/purge --quiet; check
           ./dist/outils/baluchon.exe detect --out out/baluchon --quiet; check
           set -e
-          for d in out/*; do test -f "$d/manifest.json" && test -f "$d/result.json" && test -f "$d/report.html"; done
+          for d in out/*; do test -f "$d/result.json" && test -f "$d/report.html"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

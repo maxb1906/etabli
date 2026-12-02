@@ -1,0 +1,12 @@
+# Remise d'un poste recyclé : simulation Purge « poste recyclé » puis Équerre (PV).
+id: remise-recycle
+order: 3
+label: {fr: "Remise d'un poste recyclé", nl: "Overdracht van een gerecycleerde pc", en: "Handing over a recycled computer"}
+description:
+  fr: "Purge en simulation (profils et résidus de l'ancien utilisateur) puis Équerre : conformité et PV de remise. Le nettoyage confirmé se fait dans Purge ou l'intervention guidée."
+  nl: "Purge in simulatie (profielen en restanten van de vorige gebruiker) en daarna Équerre: conformiteit en overdrachtsrapport. Het bevestigde opschonen gebeurt in Purge of de begeleide interventie."
+  en: "Purge simulation (previous user's profiles and leftovers) then Équerre: compliance and handover report. The confirmed clean-up is done in Purge or the guided intervention."
+duration: {min: 90, max: 240}
+steps:
+  - {tool: purge, profile: simulation, params: {profil: poste-recycle}}
+  - {tool: equerre, profile: conformite, params: {profil: base-entreprise}}

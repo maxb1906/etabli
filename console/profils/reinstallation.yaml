@@ -1,0 +1,12 @@
+# Réinstallation : état des lieux avant (ou après) réinstallation, en lecture seule.
+id: reinstallation
+order: 2
+label: {fr: "Réinstallation", nl: "Herinstallatie", en: "Reinstallation"}
+description:
+  fr: "Avant : Baluchon (détection du profil à sauvegarder) ; après : Équerre (conformité du poste réinstallé). Capture et restauration : intervention guidée."
+  nl: "Vooraf: Baluchon (detectie van het te bewaren profiel); achteraf: Équerre (conformiteit van de geherinstalleerde pc). Vastleggen en terugzetten: begeleide interventie."
+  en: "Before: Baluchon (detection of the profile to save); after: Équerre (compliance of the reinstalled computer). Capture and restore: guided intervention."
+duration: {min: 60, max: 180}
+steps:
+  - {tool: baluchon, profile: detection}
+  - {tool: equerre, profile: conformite, params: {profil: base-entreprise}}

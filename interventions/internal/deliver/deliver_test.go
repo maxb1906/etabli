@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/maxb1906/etabli/console/internal/scenario"
+	"github.com/maxb1906/etabli/interventions/internal/scenario"
 )
 
 func TestDeliverables(t *testing.T) {

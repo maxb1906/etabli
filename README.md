@@ -7,7 +7,7 @@ technicien exporte.
 
 | Outil | Rôle | Écrit sur le poste ? |
 |---|---|---|
-| **Établi** (`etabli.exe`) | Console : détecte les outils, déroule les scénarios, produit fiche ticket, PV de remise et dossier d'intervention | Non (pilote les outils) |
+| **Établi** (`etabli.exe`) | Console (édition Intervention du moteur commun des suites) : bilans en un clic (Remplacement, Réinstallation, Remise d'un poste recyclé, Nettoyage, Incident), dossier d'intervention ; interventions guidées en plusieurs étapes (`etabli interventions`) : fiche ticket, PV de remise | Non (pilote les outils ; écritures dans les interventions guidées, confirmées) |
 | **Équerre** (`equerre.exe`) | Conformité d'un poste avant remise, d'après un profil YAML ; PV de remise | Non (lecture seule) |
 | **Purge** (`purge.exe`) | Profils obsolètes ou corrompus, résidus de désinstallation, caches système | Oui : simulation → confirmation → filet |
 | **Baluchon** (`baluchon.exe`) | Capture et restauration du profil utilisateur dans une archive chiffrée `.baluchon` | Oui (restauration) : simulation → confirmation |

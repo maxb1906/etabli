@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/maxb1906/etabli/console/internal/tools"
+	"github.com/maxb1906/etabli/interventions/internal/tools"
 	"github.com/maxb1906/socle/v2/cli"
 	"github.com/maxb1906/socle/v2/suite"
 )

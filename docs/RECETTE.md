@@ -112,19 +112,20 @@ Pour les scénarios de la console ci-dessous, copier `loupe.exe` dans `outils\`.
       en action manuelle.
 - [ ] Rapport : « Reste à faire à la main » exploitable par un N1.
 
-## 6. Console Établi
+## 6. Console Établi (édition Intervention du moteur commun)
 
-- [ ] Outils détectés dans `outils\` avec leur version ; renommer `outils\purge.exe` → absent signalé.
-- [ ] Rapports d'un outil lancé depuis `outils\` écrits dans `C:\Etabli\rapports\` ; profils de `C:\Etabli\profils\` proposés par Équerre.
-- [ ] Scénario « Remplacement de poste » sur clé : capture sur W11-AD, reprise sur W11-ENTRA (Reprendre
-      une intervention), Équerre, restauration, Équerre final, livrables.
-- [ ] Scénario « Poste lent » sur W10-SALE : propositions Purge issues de Loupe (cache WU, profil
-      corrompu), exécution confirmée (UAC), redémarrage, reprise, Loupe de contrôle, comparaison.
-- [ ] Scénarios « Réinstallation », « Poste recyclé », « Ticket récurrent » de bout en bout.
-- [ ] Livrables : fiche ticket (Markdown collé dans GLPI : rendu correct), PV imprimé en PDF,
-      `index.html` (liens vers chaque rapport), `etabli verify <dossier>` OK puis KO après
-      modification d'un fichier.
-- [ ] Mêmes scénarios en CLI (`etabli new`, `step … next`, `deliver`).
+Bundle `etabli-suite` (ou `suite-complete` pour Incident et Nettoyage) extrait dans `C:\Etabli\`.
+
+- [ ] Double-clic : fenêtre « Établi · Intervention » (accent brun), console noire masquée ; FR / NL / EN.
+- [ ] Onglet Outils : Baluchon, Équerre, Purge, Scellé ; outils d'autres suites présents marqués ; section « Hors bilan » : Interventions guidées, Feuillet.
+- [ ] Bilan « Remise d'un poste recyclé » sur W10-SALE : Purge simulation (profils inactifs proposés, rien supprimé), Équerre + PV dans le dossier d'intervention.
+- [ ] Bilan « Nettoyage » : `cadastre-selection.json` dans `machines\<poste>\cadastre\`, Purge simule cette sélection (journal de la console : paramètre `selection_cadastre`) ; rien supprimé.
+- [ ] Bilan « Incident » (bundle `suite-complete`) : Scellé en premier, puis Tamis 5 min, Aplomb, Relevé ; avertissement d'empreinte forensic.
+- [ ] Cible distante sur un autre bilan : bloqué « Le distant est désactivé dans cette console ».
+- [ ] Interventions guidées (bouton ou `etabli interventions`) : scénario « Remplacement de poste » sur clé : capture sur W11-AD, reprise sur W11-ENTRA, Équerre, restauration, Équerre final, livrables.
+- [ ] Scénario « Poste lent » sur W10-SALE (`loupe.exe` dans `outils\amd64\`) : propositions Purge, exécution confirmée (UAC), redémarrage, reprise, Loupe de contrôle, comparaison.
+- [ ] Scénarios « Réinstallation », « Poste recyclé », « Ticket récurrent » ; livrables (fiche ticket, PV PDF, `index.html`, `etabli interventions verify`).
+- [ ] Mêmes scénarios en CLI (`etabli interventions new`, `step … next`, `deliver`).
 
 ## 7. Clôture
 

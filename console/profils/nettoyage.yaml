@@ -1,0 +1,16 @@
+# Nettoyage : Cadastre (analyse et sélection, lecture seule) puis Purge
+# (simulation de cette sélection). Local : la sélection est un fichier de la console.
+id: nettoyage
+order: 4
+label: {fr: "Nettoyage", nl: "Opschonen", en: "Clean-up"}
+description:
+  fr: "Cadastre analyse le disque système et propose une sélection (règles sûres) ; Purge la simule (revérification, corbeille annulable). Appliquer ensuite depuis Purge."
+  nl: "Cadastre analyseert de systeemschijf en stelt een selectie voor (veilige regels); Purge simuleert die (hercontrole, herstelbare prullenbak). Daarna toepassen vanuit Purge."
+  en: "Cadastre scans the system drive and proposes a selection (safe rules); Purge simulates it (re-check, undoable recycle bin). Then apply from Purge."
+duration: {min: 120, max: 360}
+local_only: true
+steps:
+  - {tool: cadastre, profile: selection}
+  - tool: purge
+    profile: simulation
+    params: {selection_cadastre: "{{sortie:cadastre}}/cadastre-selection.json"}
