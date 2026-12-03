@@ -85,3 +85,35 @@ func TestCadastreSelectionRefused(t *testing.T) {
 		t.Error("refus non signalé")
 	}
 }
+
+// Un fichier remplacé (même taille, même date) n'est pas celui vu par Cadastre.
+func TestRevalidateFileID(t *testing.T) {
+	dir := t.TempDir()
+	p := filepath.Join(dir, "x.tmp")
+	if err := os.WriteFile(p, []byte("abc"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	st, _ := os.Lstat(p)
+	id, err := fileID(p)
+	if err != nil || id == 0 {
+		t.Fatalf("fileID : %d %v", id, err)
+	}
+	it := cleanup.Item{Path: p, Risk: cleanup.RiskGreen, Size: uint64(st.Size()), MTime: st.ModTime().Unix(), FileID: id}
+	if err := revalidate(it); err != nil {
+		t.Fatalf("élément intact refusé : %v", err)
+	}
+	// Remplacement : autre fichier, renommé à la place, même taille et date.
+	tmp := filepath.Join(dir, "y.tmp")
+	if err := os.WriteFile(tmp, []byte("xyz"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chtimes(tmp, st.ModTime(), st.ModTime()); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(tmp, p); err != nil {
+		t.Fatal(err)
+	}
+	if err := revalidate(it); err != ErrSelectionChanged { //nolint:errorlint // sentinelle renvoyée telle quelle
+		t.Fatalf("fichier remplacé accepté : %v", err)
+	}
+}

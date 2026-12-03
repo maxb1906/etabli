@@ -15,7 +15,7 @@ import (
 // cadastreFamily exécute une sélection exportée par Cadastre (suite
 // d'audit, lecture seule) : une action par règle, plus les actions
 // officielles. Chaque élément est revérifié juste avant sa suppression
-// (taille, date, type) ; en mode corbeille il passe par la corbeille de
+// (taille, date, type, numéro de fichier) ; en mode corbeille il passe par la corbeille de
 // Purge (annulable), en mode définitif il est supprimé (irréversible).
 type cadastreFamily struct{}
 
@@ -141,6 +141,17 @@ func revalidate(it cleanup.Item) error {
 		return ErrSelectionChanged
 	case !it.Dir && !it.Reparse && (st.IsDir() || uint64(st.Size()) != it.Size || st.ModTime().Unix() != it.MTime):
 		return ErrSelectionChanged
+	}
+	// Numéro de fichier : un fichier remplacé par un autre de même taille et
+	// de même date (copie, restauration) n'est pas celui que Cadastre a vu.
+	if it.FileID != 0 {
+		id, err := fileID(it.Path)
+		if err != nil {
+			return err
+		}
+		if id != it.FileID {
+			return ErrSelectionChanged
+		}
 	}
 	return nil
 }
