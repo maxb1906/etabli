@@ -45,7 +45,3 @@ require (
 	golang.org/x/term v0.48.0 // indirect
 	golang.org/x/text v0.44.0 // indirect
 )
-
-replace github.com/maxb1906/socle/v2 => ../socle
-
-replace github.com/maxb1906/releve => ../releve
