@@ -1,0 +1,13 @@
+# Préparation d'une réinstallation : relevé Calque (clés, pilotes, Autopilot) puis détection Baluchon.
+# Les secrets (clé de récupération BitLocker, clé produit) ne sont relevés que si des destinataires age sont fournis.
+id: preparation-reinstallation
+order: 7
+label: {fr: "Préparation de réinstallation", nl: "Voorbereiding van herinstallatie", en: "Reinstallation preparation"}
+description:
+  fr: "Calque (ce qu'il faut garder avant d'effacer : secrets chiffrés, pilotes, empreinte Autopilot) puis Baluchon (profil utilisateur à sauvegarder)."
+  nl: "Calque (wat bewaard moet worden vóór het wissen: versleutelde geheimen, stuurprogramma's, Autopilot-hash) en daarna Baluchon (gebruikersprofiel)."
+  en: "Calque (what to keep before wiping: encrypted secrets, drivers, Autopilot hash) then Baluchon (user profile to save)."
+duration: {min: 120, max: 600}
+steps:
+  - {tool: calque, profile: releve}
+  - {tool: baluchon, profile: detection}

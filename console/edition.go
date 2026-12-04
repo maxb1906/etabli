@@ -26,7 +26,7 @@ func Edition(version string) *edition.Edition {
 		Kind:     suite.T3("Intervention", "Interventie", "Intervention"),
 		Subtitle: suite.T3("Suite d'intervention — migration de poste, remise, nettoyage, collecte forensic", "Interventiesuite — migratie van pc's, overdracht, opschonen, forensische verzameling", "Intervention suite — computer migration, handover, clean-up, forensic collection"),
 		Accent:   "#7a4b1e",
-		Tools:    []string{"baluchon", "equerre", "purge", "scelle"},
+		Tools:    []string{"baluchon", "equerre", "purge", "scelle", "rabot", "calque", "assise", "etau", "brouette", "furet"},
 		Profiles: sub,
 		Remote:   false,
 		Launchers: []edition.Launcher{{

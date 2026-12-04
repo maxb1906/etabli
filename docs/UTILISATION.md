@@ -34,7 +34,8 @@ prévoir une exclusion ; la signature de code reste à mettre en place (question
 
 Depuis la réorganisation des suites, `etabli.exe` est l'**édition Intervention** du moteur de console
 commun aux trois suites (celui de Géomètre) : onglets Bilans, Cibles, Lancement, Résultats, Dossiers,
-Outils. Diagnostic **local** par défaut (seul le profil Incident accepte une cible distante).
+Outils. Diagnostic **local** par défaut (Incident, Collecte forensic du parc et Chasse aux IOC acceptent des cibles
+distantes, en parallèle).
 
 | Bilan (un clic) | Étapes | Écrit sur le poste ? |
 |---|---|---|
@@ -43,6 +44,13 @@ Outils. Diagnostic **local** par défaut (seul le profil Incident accepte une ci
 | Remise d'un poste recyclé | Purge simulation « poste recyclé » → Équerre (conformité, PV) | non |
 | Nettoyage | Cadastre (analyse + sélection) → Purge simulation de cette sélection | non |
 | Incident | Scellé (en premier) → Tamis 5 min → Aplomb → Relevé | non (collecte) |
+| Collecte forensic du parc | Scellé sur chaque poste (destinataires age de la configuration) | non (collecte) |
+| Préparation de réinstallation | Calque (relevé) → Baluchon (détection) | non (secrets chiffrés seulement) |
+| Poste standard | Assise (simulation du kit) → Équerre (conformité) | non |
+| Durcissement (simulation) | Aplomb → Étau (plan à partir du rapport Aplomb de l'étape précédente) | non |
+| Chasse aux IOC | Furet (`--param furet.ioc=… --param furet.regles=… --param furet.chemins=…`) | non |
+| Inventaire avant effacement | Rabot (disques, méthodes) — jamais d'effacement depuis la console | non |
+| Migration de serveur de fichiers | Brouette (`--param brouette.source=\\SRV-OLD`) | non |
 
 ```bat
 etabli run --profile nettoyage --target local

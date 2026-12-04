@@ -13,7 +13,8 @@ import (
 // distant désactivé, interventions guidées et Feuillet hors bilan.
 func TestEdition(t *testing.T) {
 	ed := Edition("test")
-	want := map[string]bool{"remplacement": true, "reinstallation": true, "remise-recycle": true, "nettoyage": true, "incident": true}
+	want := map[string]bool{"remplacement": true, "reinstallation": true, "remise-recycle": true, "nettoyage": true, "incident": true,
+		"collecte-parc": true, "preparation-reinstallation": true, "poste-standard": true, "durcissement": true, "chasse-ioc": true, "effacement": true, "migration-fichiers": true}
 	files, _ := fs.Glob(ed.Profiles, "*.yaml")
 	if len(files) != len(want) {
 		t.Fatalf("profils : %v", files)

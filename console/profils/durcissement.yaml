@@ -1,0 +1,12 @@
+# Durcissement : audit Aplomb puis plan Étau (lit le rapport d'Aplomb de l'étape précédente). Simulation seulement.
+id: durcissement
+order: 9
+label: {fr: "Durcissement (simulation)", nl: "Hardening (simulatie)", en: "Hardening (simulation)"}
+description:
+  fr: "Aplomb (audit de sécurité) puis Étau (corrections sûres et réversibles possibles, simulation). L'application se fait avec « etau apply … --apply »."
+  nl: "Aplomb (beveiligingsaudit) en daarna Étau (mogelijke veilige, omkeerbare correcties, simulatie). Toepassen met „etau apply … --apply”."
+  en: "Aplomb (security audit) then Étau (possible safe, reversible fixes, simulation). Apply with \"etau apply … --apply\"."
+duration: {min: 90, max: 240}
+steps:
+  - {tool: aplomb, profile: rapide}
+  - {tool: etau, profile: simulation}

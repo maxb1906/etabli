@@ -1,0 +1,12 @@
+# Poste standard : simulation Assise (kit winget) puis conformité Équerre. L'installation se confirme hors bilan.
+id: poste-standard
+order: 8
+label: {fr: "Poste standard", nl: "Standaard-pc", en: "Standard computer"}
+description:
+  fr: "Assise (écart entre le poste et le kit : à installer, à mettre à jour, à retirer — simulation) puis Équerre (conformité). L'installation se lance depuis Assise après confirmation."
+  nl: "Assise (verschil tussen pc en kit — simulatie) en daarna Équerre (conformiteit). De installatie start vanuit Assise na bevestiging."
+  en: "Assise (gap between the computer and the kit — simulation) then Équerre (compliance). Installation runs from Assise after confirmation."
+duration: {min: 60, max: 240}
+steps:
+  - {tool: assise, profile: simulation, params: {kit: base-poste}}
+  - {tool: equerre, profile: conformite, params: {profil: base-entreprise}}

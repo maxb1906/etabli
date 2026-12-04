@@ -1,0 +1,11 @@
+# Migration de serveur de fichiers : inventaire Brouette (partages, ACL, volumétrie). Copie et bascule : CLI Brouette.
+id: migration-fichiers
+order: 12
+label: {fr: "Migration de serveur de fichiers (inventaire)", nl: "Migratie van bestandsserver (inventaris)", en: "File server migration (inventory)"}
+description:
+  fr: "Brouette : partages, ACL à risque, SID orphelins, chemins trop longs, volumétrie. Lancer sur le serveur de destination avec la source en paramètre."
+  nl: "Brouette: shares, risicovolle ACL's, verweesde SID's, te lange paden, volume. Uitvoeren op de doelserver met de bron als parameter."
+  en: "Brouette: shares, risky ACLs, orphaned SIDs, overly long paths, volume. Run on the destination server with the source as a parameter."
+duration: {min: 120, max: 3600}
+steps:
+  - {tool: brouette, profile: inventaire, params: {source: "", racine_destination: 'D:\Partages'}}
