@@ -58,6 +58,11 @@ Pour les scénarios de la console ci-dessous, copier `loupe.exe` dans `outils\`.
 - [ ] Profil signé (`.sha256`) accepté ; modifié → refus code 3.
 - [ ] Éditeur de profils : ouvrir un exemple, ajouter un contrôle, enregistrer, `validate` OK.
 - [ ] Code de sortie exploité en fin de séquence MDT/Autopilot (ou tâche planifiée) : 0/1/2.
+- [ ] `fix --from` sur un poste en écart (valeur de registre, Spooler à désactiver, agent arrêté, pare-feu public coupé) :
+      simulation sans écriture, puis `--apply` : point de restauration, `avant.reg`, `etat-avant.json` ; services
+      réellement arrêtés/démarrés (attente ≤ 30 s) ; pare-feu réactivé sans redémarrage (`Get-NetFirewallProfile`).
+- [ ] Pare-feu imposé par GPO : correction refusée (manuelle). Résultat d'un autre poste : refus code 3.
+- [ ] `check --retry` après correction : PV conforme sur les points corrigés. `undo --apply` : état antérieur exact.
 
 ## 4. Purge (snapshot obligatoire)
 

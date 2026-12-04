@@ -101,7 +101,7 @@ Loupe a rejoint la suite de dépannage **Casse** (réorganisation des suites, d�
 son propre dépôt (`loupe`, voir son README). Les scénarios « poste lent » et « ticket récurrent » de la
 console Établi l'utilisent s'il est présent dans `outils\` (bundle `suite-complete`).
 
-## 4. Équerre (lecture seule)
+## 4. Équerre (contrôle en lecture seule ; correction à part)
 
 ```bat
 equerre.exe profiles                         profils disponibles (dossier profils\ + exemples embarqués)
@@ -121,6 +121,20 @@ jamais un faux vert.
 Signature d'un profil : créer `client.yaml.sha256` (`Get-FileHash client.yaml` ou `sha256sum`) ; un
 profil modifié depuis est refusé (code 3). Les empreintes de toute la chaîne d'héritage figurent dans le
 PV. L'onglet « Éditeur de profils » de l'interface lit et écrit le même YAML.
+
+**Mode correction** (commande distincte, `check` reste en lecture seule) :
+
+```bat
+equerre.exe fix --from rapports\equerre_…\result.json [--only reg-uac,parefeu]          simulation
+equerre.exe fix --from rapports\equerre_…\result.json --apply                          applique (point de restauration, avant.reg)
+equerre.exe check --profile profils\client.yaml --retry rapports\equerre_…\result.json  le PV ne change qu'ici
+equerre.exe undo rapports\equerre_fix_… --apply                                          remet l'état antérieur
+```
+
+Corrections typées : `perso.registre` (opérateurs `egal`, `min`, `absent` ; type de la valeur existante conservé),
+`perso.service` (démarrage, état), `agents.service` (agent présent mais arrêté : démarré, réactivé s'il était désactivé),
+`securite.parefeu` (stratégie locale, refus si une GPO l'impose). Le reste est listé « à corriger manuellement ».
+Le résultat doit concerner le poste courant.
 
 Bibliothèque d'agents (`agent:` dans `agents.service`) : defender, defender-atp, intune-ime,
 sentinelone, crowdstrike, nable-ncentral, nable-nsight, ninjaone, datto-rmm, forticlient, sophos, eset,

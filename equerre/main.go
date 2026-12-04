@@ -70,6 +70,19 @@ func newTool() *cli.Tool {
 			Desc: suite.T3("Valide un profil (--profile) et affiche les contrôles résolus", "Valideert een profiel (--profile) en toont de opgeloste controles", "Validates a profile (--profile) and shows resolved checks"), Run: runValidate,
 		},
 		{
+			Name: "fix", Output: true, Writes: true, Risk: cli.RiskMedium, Admin: suite.AdminRequired, Run: runFix,
+			Desc: suite.T3("Corrige les écarts simples d'un result.json (--from) sous garde-fou (simulation sans --apply)", "Corrigeert eenvoudige afwijkingen uit een result.json (--from) met vangnet (simulatie zonder --apply)", "Fixes simple deviations from a result.json (--from) under safeguards (simulation without --apply)"),
+			Flags: []cli.FlagSpec{
+				{Name: "from", Kind: "string", Desc: suite.T3("result.json d'Équerre", "result.json van Équerre", "Équerre result.json")},
+				{Name: "only", Kind: "string", Desc: suite.T3("clés des contrôles à corriger (virgules)", "sleutels van de te corrigeren controles (komma's)", "keys of checks to fix (commas)")},
+				{Name: "no-restore-point", Kind: "bool", Desc: suite.T3("continuer sans point de restauration", "doorgaan zonder herstelpunt", "continue without a restore point")},
+			},
+		},
+		{
+			Name: "undo", Args: "<dossier d'une exécution fix>", Output: true, Writes: true, Risk: cli.RiskMedium, Admin: suite.AdminRequired, Run: runUndo,
+			Desc: suite.T3("Remet l'état relevé par fix (simulation sans --apply)", "Herstelt de door fix vastgelegde toestand (simulatie zonder --apply)", "Restores the state recorded by fix (simulation without --apply)"),
+		},
+		{
 			Name: "catalog", Risk: cli.RiskNone, Admin: suite.AdminNo,
 			Desc: suite.T3("Catalogue des contrôles et de leurs paramètres", "Catalogus van de controles en hun parameters", "Catalogue of checks and their parameters"), Run: runCatalog,
 		},
