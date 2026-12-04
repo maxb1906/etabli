@@ -168,7 +168,8 @@ Clé d'équipe (`--team-key`, clé publique age) : la phrase de passe est mise s
 `--identity cle-equipe.txt` ouvre l'archive sans la phrase.
 
 Catégories : favoris Edge/Chrome/Brave (fusion dans « Importés de <poste> », export HTML sur le
-Bureau) et Firefox, signatures Outlook, Wi-Fi (clés en clair seulement en administrateur, uniquement
+Bureau) et Firefox, extensions et réglages Edge/Chrome/Brave (actions manuelles avec lien du store),
+profil Firefox complet hors caches (option, restauré comme profil supplémentaire), signatures Outlook, Wi-Fi (clés en clair seulement en administrateur, uniquement
 dans l'archive chiffrée), lecteurs réseau, imprimantes réseau (locales listées), clés SSH (droits
 restreints), VPN Windows, OpenVPN, WireGuard (exports ZIP), FortiClient, Cisco Secure Client, dossiers
 connus (Bureau, Documents, Images, Téléchargements, Vidéos, Musique, résolus par GUID) et dossiers

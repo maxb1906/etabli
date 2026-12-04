@@ -111,6 +111,11 @@ Pour les scénarios de la console ci-dessous, copier `loupe.exe` dans `outils\`.
 - [ ] Restauration vers un autre compte (administrateur) : lecteurs écrits dans sa ruche, imprimantes
       en action manuelle.
 - [ ] Rapport : « Reste à faire à la main » exploitable par un N1.
+- [ ] Extensions Edge/Chrome (`Preferences` et `Secure Preferences`, profils multiples) : une action manuelle par
+      extension avec le lien du store, pages de démarrage et moteur de recherche ; composants intégrés absents.
+- [ ] Profil Firefox complet (catégorie confort cochée à la main), Firefox ouvert à la capture (fichiers verrouillés
+      lus via VSS) : restauré en `Profiles\<profil>.baluchon`, section ajoutée à `profiles.ini` (copie `.baluchon.bak`),
+      `about:profiles` → lancer le profil : extensions, mots de passe (sans mot de passe principal) et réglages présents.
 
 ## 6. Console Établi (édition Intervention du moteur commun)
 

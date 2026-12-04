@@ -94,7 +94,7 @@ type Item interface {
 // Registry renvoie toutes les catégories, dans l'ordre de capture.
 func Registry() []Item {
 	return []Item{
-		chromium{}, firefox{}, outlook{}, wifi{}, netdrives{}, printers{}, ssh{},
+		chromium{}, firefox{}, chromeExt{}, firefoxProfile{}, outlook{}, wifi{}, netdrives{}, printers{}, ssh{},
 		vpnWindows{}, openvpn{}, wireguard{}, forticlient{}, cisco{},
 		folders{}, wallpaper{}, taskbar, dictionaries, templates, quickAccess,
 	}
