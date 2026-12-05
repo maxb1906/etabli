@@ -7,3 +7,4 @@ coverage.*
 /rapports/
 *-data/
 .claude/settings.local.json
+bundle-out/

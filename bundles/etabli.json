@@ -1,0 +1,186 @@
+{
+ "suite": "etabli-suite",
+ "stage": "Etabli",
+ "consoles": [
+  {
+   "name": "etabli",
+   "dir": "..",
+   "build": "CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -tags desktop,production -ldflags '-s -w -X main.version={version}' -o bundle-out/windows-amd64/etabli.exe ./console/cmd/etabli && CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -trimpath -buildvcs=false -tags desktop,production -ldflags '-s -w -X main.version={version}' -o bundle-out/windows-arm64/etabli.exe ./console/cmd/etabli",
+   "files": {
+    "amd64": {
+     "bundle-out/windows-amd64/etabli.exe": "etabli.exe"
+    },
+    "arm64": {
+     "bundle-out/windows-arm64/etabli.exe": "etabli.exe"
+    }
+   }
+  }
+ ],
+ "docs": {
+  "LICENSE": "../LICENSE",
+  "README.md": "../README.md",
+  "README.en.md": "../README.en.md",
+  "README.nl.md": "../README.nl.md",
+  "UTILISATION.md": "../docs/UTILISATION.md",
+  "profils/base-entreprise.yaml": "../equerre/profiles/examples/base-entreprise.yaml",
+  "profils/poste-entra.yaml": "../equerre/profiles/examples/poste-entra.yaml",
+  "profils/poste-hybride.yaml": "../equerre/profiles/examples/poste-hybride.yaml",
+  "outils/vendors.exemple.yaml": "../purge/internal/actions/vendors.yaml"
+ },
+ "tools": [
+  {
+   "tool": "baluchon",
+   "dir": "..",
+   "build": "CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -tags desktop,production -ldflags '-s -w -X main.version={version}' -o bundle-out/windows-amd64/baluchon.exe ./baluchon && CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -trimpath -buildvcs=false -tags desktop,production -ldflags '-s -w -X main.version={version}' -o bundle-out/windows-arm64/baluchon.exe ./baluchon",
+   "contract": "2",
+   "files": {
+    "amd64": {
+     "bundle-out/windows-amd64/baluchon.exe": "baluchon.exe"
+    },
+    "arm64": {
+     "bundle-out/windows-arm64/baluchon.exe": "baluchon.exe"
+    }
+   }
+  },
+  {
+   "tool": "equerre",
+   "dir": "..",
+   "build": "CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -tags desktop,production -ldflags '-s -w -X main.version={version}' -o bundle-out/windows-amd64/equerre.exe ./equerre && CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -trimpath -buildvcs=false -tags desktop,production -ldflags '-s -w -X main.version={version}' -o bundle-out/windows-arm64/equerre.exe ./equerre",
+   "contract": "2",
+   "files": {
+    "amd64": {
+     "bundle-out/windows-amd64/equerre.exe": "equerre.exe"
+    },
+    "arm64": {
+     "bundle-out/windows-arm64/equerre.exe": "equerre.exe"
+    }
+   }
+  },
+  {
+   "tool": "purge",
+   "dir": "..",
+   "build": "CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -tags desktop,production -ldflags '-s -w -X main.version={version}' -o bundle-out/windows-amd64/purge.exe ./purge && CGO_ENABLED=0 GOOS=windows GOARCH=arm64 go build -trimpath -buildvcs=false -tags desktop,production -ldflags '-s -w -X main.version={version}' -o bundle-out/windows-arm64/purge.exe ./purge",
+   "contract": "2",
+   "files": {
+    "amd64": {
+     "bundle-out/windows-amd64/purge.exe": "purge.exe"
+    },
+    "arm64": {
+     "bundle-out/windows-arm64/purge.exe": "purge.exe"
+    }
+   }
+  },
+  {
+   "tool": "scelle",
+   "repo": "https://github.com/maxb1906/scelle",
+   "ref": "v2.1.0",
+   "version": "2.1.0",
+   "contract": "2",
+   "build": "make build-all VERSION={version}",
+   "files": {
+    "amd64": {
+     "dist/scelle-windows-amd64.exe": "scelle.exe"
+    },
+    "arm64": {
+     "dist/scelle-windows-arm64.exe": "scelle.exe"
+    }
+   }
+  },
+  {
+   "tool": "rabot",
+   "repo": "https://github.com/maxb1906/rabot",
+   "ref": "v0.1.0",
+   "version": "0.1.0",
+   "contract": "2",
+   "build": "make dist VERSION={version}",
+   "files": {
+    "amd64": {
+     "dist/windows-amd64/rabot.exe": "rabot.exe"
+    },
+    "arm64": {
+     "dist/windows-arm64/rabot.exe": "rabot.exe"
+    }
+   }
+  },
+  {
+   "tool": "calque",
+   "repo": "https://github.com/maxb1906/calque",
+   "ref": "v0.1.0",
+   "version": "0.1.0",
+   "contract": "2",
+   "build": "make dist VERSION={version}",
+   "files": {
+    "amd64": {
+     "dist/windows-amd64/calque.exe": "calque.exe"
+    },
+    "arm64": {
+     "dist/windows-arm64/calque.exe": "calque.exe"
+    }
+   }
+  },
+  {
+   "tool": "assise",
+   "repo": "https://github.com/maxb1906/assise",
+   "ref": "v0.1.0",
+   "version": "0.1.0",
+   "contract": "2",
+   "build": "make dist VERSION={version}",
+   "files": {
+    "amd64": {
+     "dist/windows-amd64/assise.exe": "assise.exe"
+    },
+    "arm64": {
+     "dist/windows-arm64/assise.exe": "assise.exe"
+    }
+   }
+  },
+  {
+   "tool": "etau",
+   "repo": "https://github.com/maxb1906/etau",
+   "ref": "v0.1.0",
+   "version": "0.1.0",
+   "contract": "2",
+   "build": "make dist VERSION={version}",
+   "files": {
+    "amd64": {
+     "dist/windows-amd64/etau.exe": "etau.exe"
+    },
+    "arm64": {
+     "dist/windows-arm64/etau.exe": "etau.exe"
+    }
+   }
+  },
+  {
+   "tool": "brouette",
+   "repo": "https://github.com/maxb1906/brouette",
+   "ref": "v0.1.0",
+   "version": "0.1.0",
+   "contract": "2",
+   "build": "make dist VERSION={version}",
+   "files": {
+    "amd64": {
+     "dist/windows-amd64/brouette.exe": "brouette.exe"
+    },
+    "arm64": {
+     "dist/windows-arm64/brouette.exe": "brouette.exe"
+    }
+   }
+  },
+  {
+   "tool": "furet",
+   "repo": "https://github.com/maxb1906/furet",
+   "ref": "v0.1.0",
+   "version": "0.1.0",
+   "contract": "2",
+   "build": "make dist VERSION={version}",
+   "files": {
+    "amd64": {
+     "dist/windows-amd64/furet.exe": "furet.exe"
+    },
+    "arm64": {
+     "dist/windows-arm64/furet.exe": "furet.exe"
+    }
+   }
+  }
+ ]
+}
