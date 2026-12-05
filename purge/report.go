@@ -11,7 +11,7 @@ import (
 )
 
 func tr(lang, fr, en string) string {
-	if lang == "en" || lang == "nl" { // néerlandais : repli sur l'anglais (contrat v2)
+	if lang == "en" || lang == "nl" || lang == "de" { // néerlandais et allemand : repli sur l'anglais
 		return en
 	}
 	return fr

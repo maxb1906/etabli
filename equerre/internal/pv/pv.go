@@ -101,7 +101,7 @@ func Outcome(d *Data, lang string) *cli.Outcome {
 }
 
 func tr(lang, fr, en string) string {
-	if lang == "en" || lang == "nl" { // néerlandais : repli sur l'anglais (contrat v2)
+	if lang == "en" || lang == "nl" || lang == "de" { // néerlandais et allemand : repli sur l'anglais
 		return en
 	}
 	return fr
@@ -147,7 +147,7 @@ func Document(d *Data, lang string) *report.Document {
 	for _, r := range d.Controles {
 		st := statusLabel[r.Statut]
 		label := st[0]
-		if lang == "en" || lang == "nl" { // néerlandais : repli sur l'anglais (contrat v2)
+		if lang == "en" || lang == "nl" || lang == "de" { // néerlandais et allemand : repli sur l'anglais
 			label = st[1]
 		}
 		corr := ""

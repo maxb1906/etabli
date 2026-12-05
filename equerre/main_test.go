@@ -65,3 +65,14 @@ func TestCheckRetryPV(t *testing.T) {
 		t.Fatal("profil manquant accepté")
 	}
 }
+
+// Le catalogue allemand est complet : le socle l'active.
+func TestGerman(t *testing.T) {
+	b := newTool().Bundle
+	if !b.HasLang("de") {
+		t.Fatalf("langues = %v, allemand attendu", b.Languages())
+	}
+	if got := b.T("de", "tab.check"); got != "Prüfung" {
+		t.Errorf("tab.check (de) = %q", got)
+	}
+}
