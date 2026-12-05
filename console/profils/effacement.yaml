@@ -1,11 +1,12 @@
 # Effacement : inventaire Rabot seulement. Jamais d'effacement depuis la console (CLI rabot erase, sur place).
 id: effacement
 order: 11
-label: {fr: "Inventaire avant effacement", nl: "Inventaris vóór wissen", en: "Inventory before wiping"}
+label: {fr: "Inventaire avant effacement", nl: "Inventaris vóór wissen", en: "Inventory before wiping", de: "Inventar vor dem Löschen"}
 description:
   fr: "Rabot : disques, méthodes d'effacement possibles (NIST 800-88). L'effacement certifié se fait sur place avec « rabot erase »."
   nl: "Rabot: schijven en mogelijke wismethoden (NIST 800-88). Gecertificeerd wissen gebeurt ter plaatse met „rabot erase”."
   en: "Rabot: disks and possible wiping methods (NIST 800-88). Certified wiping is done on site with \"rabot erase\"."
+  de: "Rabot: Festplatten und mögliche Löschverfahren (NIST 800-88). Das zertifizierte Löschen erfolgt vor Ort mit „rabot erase“."
 duration: {min: 10, max: 60}
 local_only: true
 steps:

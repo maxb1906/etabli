@@ -1,11 +1,12 @@
 # Chasse aux IOC : Furet en lecture seule sur plusieurs postes ; fichiers d'IOC et de règles à fournir en paramètres.
 id: chasse-ioc
 order: 10
-label: {fr: "Chasse aux indicateurs (IOC)", nl: "Jacht op indicatoren (IOC)", en: "Indicator hunt (IOC)"}
+label: {fr: "Chasse aux indicateurs (IOC)", nl: "Jacht op indicatoren (IOC)", en: "Indicator hunt (IOC)", de: "Suche nach Indikatoren (IOC)"}
 description:
   fr: "Furet : empreintes, noms de fichiers et règles YARA sur les dossiers à risque et les processus en cours, en lecture seule."
   nl: "Furet: hashes, bestandsnamen en YARA-regels op risicomappen en lopende processen, alleen-lezen."
   en: "Furet: hashes, file names and YARA rules on risky folders and running processes, read-only."
+  de: "Furet: Hashes, Dateinamen und YARA-Regeln in riskanten Ordnern und laufenden Prozessen, nur lesend."
 duration: {min: 300, max: 3600}
 remote: true
 steps:

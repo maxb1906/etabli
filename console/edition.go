@@ -23,24 +23,24 @@ func Edition(version string) *edition.Edition {
 	interventions.Version = version
 	return &edition.Edition{
 		ID: edition.Etabli, Name: "Établi", Dir: "Etabli",
-		Kind:     suite.T3("Intervention", "Interventie", "Intervention"),
-		Subtitle: suite.T3("Suite d'intervention — migration de poste, remise, nettoyage, collecte forensic", "Interventiesuite — migratie van pc's, overdracht, opschonen, forensische verzameling", "Intervention suite — computer migration, handover, clean-up, forensic collection"),
+		Kind:     suite.T4("Intervention", "Interventie", "Intervention", "Einsatz"),
+		Subtitle: suite.T4("Suite d'intervention — migration de poste, remise, nettoyage, collecte forensic", "Interventiesuite — migratie van pc's, overdracht, opschonen, forensische verzameling", "Intervention suite — computer migration, handover, clean-up, forensic collection", "Einsatzsuite — Rechnermigration, Übergabe, Bereinigung, forensische Erfassung"),
 		Accent:   "#7a4b1e",
 		Tools:    []string{"baluchon", "equerre", "purge", "scelle", "rabot", "calque", "assise", "etau", "brouette", "furet"},
 		Profiles: sub,
 		Remote:   false,
 		Launchers: []edition.Launcher{{
 			ID: "interventions", Section: "interventions", Args: []string{"interventions"},
-			Label: suite.T3("Interventions guidées", "Begeleide interventies", "Guided interventions"),
-			Desc:  suite.T3("Scénarios en plusieurs étapes et sessions (capture et restauration Baluchon, Purge confirmée, redémarrage, PV de remise, fiche ticket).", "Scenario's in meerdere stappen en sessies (Baluchon vastleggen en terugzetten, bevestigde Purge, herstart, overdrachtsrapport, ticketfiche).", "Multi-step, multi-session scenarios (Baluchon capture and restore, confirmed Purge, restart, handover report, ticket sheet)."),
+			Label: suite.T4("Interventions guidées", "Begeleide interventies", "Guided interventions", "Geführte Einsätze"),
+			Desc:  suite.T4("Scénarios en plusieurs étapes et sessions (capture et restauration Baluchon, Purge confirmée, redémarrage, PV de remise, fiche ticket).", "Scenario's in meerdere stappen en sessies (Baluchon vastleggen en terugzetten, bevestigde Purge, herstart, overdrachtsrapport, ticketfiche).", "Multi-step, multi-session scenarios (Baluchon capture and restore, confirmed Purge, restart, handover report, ticket sheet).", "Szenarien in mehreren Schritten und Sitzungen (Sichern und Wiederherstellen mit Baluchon, bestätigtes Purge, Neustart, Übergabebericht, Ticketblatt)."),
 		}, {
 			ID: "feuillet", Tool: "feuillet", Section: "bureautique",
-			Label: suite.T3("Feuillet — PDF et bureautique hors ligne", "Feuillet — pdf en kantoordocumenten offline", "Feuillet — offline PDF and office documents"),
-			Desc:  suite.T3("Produit autonome, lancé s'il est présent dans outils\\.", "Zelfstandig product, gestart als het in outils\\ staat.", "Standalone product, launched when present in outils\\."),
+			Label: suite.T4("Feuillet — PDF et bureautique hors ligne", "Feuillet — pdf en kantoordocumenten offline", "Feuillet — offline PDF and office documents", "Feuillet — PDF und Bürodokumente offline"),
+			Desc:  suite.T4("Produit autonome, lancé s'il est présent dans outils\\.", "Zelfstandig product, gestart als het in outils\\ staat.", "Standalone product, launched when present in outils\\.", "Eigenständiges Produkt, gestartet, wenn es in outils\\ vorhanden ist."),
 		}},
 		Commands: []edition.Command{{
 			Name: "interventions",
-			Help: suite.T3("interventions guidées (sans argument : leur fenêtre ; « interventions help »)", "begeleide interventies (zonder argument: hun venster; „interventions help”)", "guided interventions (no argument: their window; \"interventions help\")"),
+			Help: suite.T4("interventions guidées (sans argument : leur fenêtre ; « interventions help »)", "begeleide interventies (zonder argument: hun venster; „interventions help”)", "guided interventions (no argument: their window; \"interventions help\")", "geführte Einsätze (ohne Argument: ihr Fenster; „interventions help“)"),
 			Run: func(args []string, _ io.Reader, _, _ io.Writer) int {
 				return interventions.Main(args)
 			},

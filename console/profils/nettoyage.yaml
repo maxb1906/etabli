@@ -2,11 +2,12 @@
 # (simulation de cette sélection). Local : la sélection est un fichier de la console.
 id: nettoyage
 order: 4
-label: {fr: "Nettoyage", nl: "Opschonen", en: "Clean-up"}
+label: {fr: "Nettoyage", nl: "Opschonen", en: "Clean-up", de: "Bereinigung"}
 description:
   fr: "Cadastre analyse le disque système et propose une sélection (règles sûres) ; Purge la simule (revérification, corbeille annulable). Appliquer ensuite depuis Purge."
   nl: "Cadastre analyseert de systeemschijf en stelt een selectie voor (veilige regels); Purge simuleert die (hercontrole, herstelbare prullenbak). Daarna toepassen vanuit Purge."
   en: "Cadastre scans the system drive and proposes a selection (safe rules); Purge simulates it (re-check, undoable recycle bin). Then apply from Purge."
+  de: "Cadastre erfasst das Systemlaufwerk und schlägt eine Auswahl vor (sichere Regeln); Purge simuliert sie (erneute Prüfung, umkehrbarer Papierkorb). Dann in Purge anwenden."
 duration: {min: 120, max: 360}
 local_only: true
 steps:

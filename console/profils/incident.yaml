@@ -2,11 +2,12 @@
 # Outils des trois suites (Scellé : Établi ; Tamis : Casse ; Aplomb, Relevé : Géomètre).
 id: incident
 order: 5
-label: {fr: "Incident", nl: "Incident", en: "Incident"}
+label: {fr: "Incident", nl: "Incident", en: "Incident", de: "Vorfall"}
 description:
   fr: "Scellé en premier (ordre de volatilité), Tamis 5 min, Aplomb puis Relevé sur la machine suspecte."
   nl: "Eerst Scellé (volgorde van vluchtigheid), Tamis 5 min, daarna Aplomb en Relevé op de verdachte machine."
   en: "Scellé first (order of volatility), Tamis 5 min, Aplomb then Relevé on the suspect machine."
+  de: "Zuerst Scellé (Reihenfolge der Flüchtigkeit), Tamis 5 min, Aplomb, dann Relevé auf dem verdächtigen Rechner."
 duration: {min: 600, max: 900}
 forensic: true
 remote: true

@@ -2,11 +2,12 @@
 # Les destinataires age sont obligatoires dans la configuration de la console (aucun secret dans le profil).
 id: collecte-parc
 order: 6
-label: {fr: "Collecte forensic du parc", nl: "Forensische verzameling op het park", en: "Fleet forensic collection"}
+label: {fr: "Collecte forensic du parc", nl: "Forensische verzameling op het park", en: "Fleet forensic collection", de: "Forensische Erfassung im Bestand"}
 description:
   fr: "Scellé (collecte volatile scellée) sur chaque poste ciblé, en parallèle ; une archive chiffrée par poste."
   nl: "Scellé (verzegelde vluchtige verzameling) op elke doel-pc, parallel; één versleuteld archief per pc."
   en: "Scellé (sealed volatile collection) on each targeted computer, in parallel; one encrypted archive per computer."
+  de: "Scellé (versiegelte Erfassung flüchtiger Daten) auf jedem Zielrechner, parallel; ein verschlüsseltes Archiv pro Rechner."
 duration: {min: 60, max: 300}
 forensic: true
 remote: true
